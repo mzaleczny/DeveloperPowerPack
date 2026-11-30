@@ -159,9 +159,11 @@ namespace Tilc {
                 }
             }
 
+            std::atomic<int> SynchronizedItems{};
             int SynchronizeError{};
-            int Synchronize(const Tilc::TExtString& LoggedUser)
+            int Synchronize(Tilc::TExtString& LoggedUserEmail, Tilc::TExtString& LoggedUserSub, Tilc::TExtString& LoggedUserName, Tilc::TExtString& LoggedUserPicture)
             {
+                SynchronizedItems = 0;
                 SynchronizeError = 0;
                 if (lbList)
                 {
@@ -171,33 +173,55 @@ namespace Tilc {
                     std::erase_if(m_ChangedItems, [](auto x) {
                         return x.IsEmpty();
                     });
+                    if (m_ChangedItems.size() > 0)
+                    {
+                        ++SynchronizedItems;
+                    }
 
                     Tilc::TExtString ItemsJson;
                     bool DoRefreshAfterUpdate = m_ItemsToDelete.size() > 0;
+                    if (m_ItemsToDelete.size() > 0)
+                    {
+                        ++SynchronizedItems;
+                    }
 
                     if (m_ItemsToDelete.size() > 0)
                     {
 #ifdef __EMSCRIPTEN__
-                        Tilc::Apps::Www::Delete(Url_Delete, m_ItemsToDelete, [this, DoRefreshAfterUpdate](Tilc::TExtString ItemsJson)
+                        Tilc::Apps::Www::Delete(Url_Delete, m_ItemsToDelete, [this, DoRefreshAfterUpdate, &LoggedUserEmail, &LoggedUserSub, &LoggedUserName, &LoggedUserPicture](Tilc::TExtString ItemsJson)
                         {
                             if (ItemsJson.find("Not Logged In") != std::string::npos)
                             {
                                 SynchronizeError = 1;
+                                LoggedUserEmail = "";
+                                LoggedUserSub = "";
+                                LoggedUserName = "";
+                                LoggedUserPicture = "";
                             }
                             else
                             {
                                 m_ItemsToDelete.clear();
-                                if (!DoRefreshAfterUpdate && !ItemsJson.empty())
+                                if (DoRefreshAfterUpdate && !ItemsJson.empty())
                                 {
                                     TFormPackage::RefreshList(lbList, ItemsJson);
+                                    --SynchronizedItems;
+                                    if (SynchronizedItems == 0)
+                                    {
+                                        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Informacja", "Synchronizacja zakończyła się pomyślnie.",
+                                            Tilc::GameObject->m_Window->GetRenderWindow());
+                                    }
                                 }
                             }
-                        }, LoggedUser);
+                        }, LoggedUserEmail);
 #else
-                        ItemsJson = Tilc::Apps::Www::Delete(Url_Delete, m_ItemsToDelete, LoggedUser);
+                        ItemsJson = Tilc::Apps::Www::Delete(Url_Delete, m_ItemsToDelete, LoggedUserEmail);
                         if (ItemsJson.find("Not Logged In") != std::string::npos)
                         {
                             SynchronizeError = 1;
+                            LoggedUserEmail = "";
+                            LoggedUserSub = "";
+                            LoggedUserName = "";
+                            LoggedUserPicture = "";
                         }
                         else
                         {
@@ -205,6 +229,12 @@ namespace Tilc {
                             if (!DoRefreshAfterUpdate && !ItemsJson.empty())
                             {
                                 TFormPackage::RefreshList(lbList, ItemsJson);
+                                --SynchronizedItems;
+                                if (SynchronizedItems == 0)
+                                {
+                                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Informacja", "Synchronizacja zakończyła się pomyślnie.",
+                                        Tilc::GameObject->m_Window->GetRenderWindow());
+                                }
                             }
                         }
 #endif
@@ -215,10 +245,14 @@ namespace Tilc {
                     if (m_ChangedItems.size() > 0)
                     {
 #ifdef __EMSCRIPTEN__
-                        Tilc::Apps::Www::Save(Url_Save, m_ChangedItems, [this, DoRefreshAfterUpdate](Tilc::TExtString ItemsJson) {
+                        Tilc::Apps::Www::Save(Url_Save, m_ChangedItems, [this, DoRefreshAfterUpdate, &LoggedUserEmail, &LoggedUserSub, &LoggedUserName, &LoggedUserPicture](Tilc::TExtString ItemsJson) {
                             if (ItemsJson.find("Not Logged In") != std::string::npos)
                             {
                                 SynchronizeError = 2;
+                                LoggedUserEmail = "";
+                                LoggedUserSub = "";
+                                LoggedUserName = "";
+                                LoggedUserPicture = "";
                             }
                             else
                             {
@@ -226,14 +260,24 @@ namespace Tilc {
                                 if (!DoRefreshAfterUpdate && !ItemsJson.empty())
                                 {
                                     TFormPackage::RefreshList(lbList, ItemsJson);
+                                    --SynchronizedItems;
+                                    if (SynchronizedItems == 0)
+                                    {
+                                        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Informacja", "Synchronizacja zakończyła się pomyślnie.",
+                                            Tilc::GameObject->m_Window->GetRenderWindow());
+                                    }
                                 }
                             }
-                        }, LoggedUser);
+                        }, LoggedUserEmail);
 #else
-                        ItemsJson = Tilc::Apps::Www::Save<TItemType>(Url_Save, m_ChangedItems, LoggedUser);
+                        ItemsJson = Tilc::Apps::Www::Save<TItemType>(Url_Save, m_ChangedItems, LoggedUserEmail);
                         if (ItemsJson.find("Not Logged In") != std::string::npos)
                         {
                             SynchronizeError = 2;
+                            LoggedUserEmail = "";
+                            LoggedUserSub = "";
+                            LoggedUserName = "";
+                            LoggedUserPicture = "";
                         }
                         else
                         {
@@ -241,6 +285,12 @@ namespace Tilc {
                             if (!ItemsJson.empty())
                             {
                                 TFormPackage::RefreshList(lbList, ItemsJson);
+                                --SynchronizedItems;
+                                if (SynchronizedItems == 0)
+                                {
+                                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Informacja", "Synchronizacja zakończyła się pomyślnie.",
+                                        Tilc::GameObject->m_Window->GetRenderWindow());
+                                }
                             }
                         }
 #endif
