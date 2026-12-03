@@ -60,6 +60,7 @@ namespace Tilc
                 };
 
                 virtual void Index(TRequestHandler* rh);
+                virtual void ProductDetails(TRequestHandler* rh);
 
             protected:
                 Tilc::TExtString m_AllowedRootDir;

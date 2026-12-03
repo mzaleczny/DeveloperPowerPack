@@ -250,6 +250,7 @@ namespace Tilc
             DECLSPEC void GoogleLogin(Tilc::Apps::Www::TRequestHandler& rh, Tilc::TExtString Url);
             DECLSPEC void CheckGoogleLogin(Tilc::Apps::Www::TRequestHandler& rh, Tilc::TExtString Url);
             DECLSPEC void Index(Tilc::Apps::Www::TRequestHandler& rh, const Tilc::TExtString Url);
+            DECLSPEC void ProductDetails(Tilc::Apps::Www::TRequestHandler& rh, const Tilc::TExtString Url);
         }
     }
 }

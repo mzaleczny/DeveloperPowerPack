@@ -161,3 +161,9 @@ void Tilc::Apps::Www::Index(Tilc::Apps::Www::TRequestHandler& rh, const Tilc::TE
 {
     Tilc::Apps::Www::Application->Index(&rh);
 }
+
+
+void Tilc::Apps::Www::ProductDetails(Tilc::Apps::Www::TRequestHandler& rh, const Tilc::TExtString Url)
+{
+    Tilc::Apps::Www::Application->ProdctDetails(&rh);
+}
