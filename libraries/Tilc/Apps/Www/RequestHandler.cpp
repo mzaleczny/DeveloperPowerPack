@@ -174,15 +174,17 @@ void Tilc::Apps::Www::TRequestHandler::HandleRequest()
             auto end1 = std::ranges::end(CurrentUriItems);
             auto it2 = std::ranges::begin(CheckUriItems);
             auto end2 = std::ranges::end(CheckUriItems);
+            size_t CurrentUriItemsSize = 0;
             while (it1 != end1 && it2 != end2)
             {
+                ++CurrentUriItemsSize;
                 ++it1;
                 ++it2;
             }
             if (it1 != end1 || it2 != end2) continue;
 
             // tutaj sprawdzamy kolejne składowe, porównując je i robiąc ewentualne dopasowania
-            for (size_t i = 0; i < CurrentUriItems.size(); ++i)
+            for (size_t i = 0; i < CurrentUriItemsSize; ++i)
             {
                 bool Match{true};
                 it1 = std::ranges::begin(CurrentUriItems);

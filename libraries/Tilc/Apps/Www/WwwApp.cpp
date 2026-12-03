@@ -212,6 +212,7 @@ void Tilc::Apps::Www::TWwwApp::Index(TRequestHandler* rh)
 
 void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 {
+	Tilc::TExtString Content;
 	size_t Pos = Content.find("{content}");
 	(*rh) << Content.substr(0, Pos);
 	(*rh) << rh->UriParams["product-slug"];
