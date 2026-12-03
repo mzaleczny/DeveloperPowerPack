@@ -7,6 +7,7 @@
 #include "Tilc/Data/DataDbResources.h"
 #include "Tilc/Globals.h"
 #include <chrono>
+#include <ranges>
 
 long long int Tilc::Apps::Www::TRequestHandler::Count = 0;
 
@@ -153,6 +154,71 @@ void Tilc::Apps::Www::TRequestHandler::HandleRequest()
     Tilc::TExtString Result;
     //os << "Url: " << Url << "<br/>";
     auto Found = m_RequestHandlers.find(Url);
+    // jeśli dopasowanie dosłowne nie zostało znalezione, to próbujemy dopsować uwzględniając parametry w urlach routingu
+    if (Found == m_RequestHandlers.end())
+    {
+        // w tym przypadku url nie został dopasowany, sprawdzamy więc wszystkie urle w m_RequestHandlers czy jest url
+        // zawierający parametr, do którego da się dopasować bieżący Url (wpisany w przeglądarkę)
+        // Rozbijamy url na części rozdzielone znakiem "/"
+        for (auto it = m_RequestHandlers.begin(); it != m_RequestHandlers.end(); ++it)
+        {
+            auto UrlToMatch = it->first;
+            // jeśli bieżąco iterowany Url w m_RequestHandlers nie zawiera żadnego parametru, to idziemy do następnego
+            if (UrlToMatch.find(":") == std::string::npos) continue;
+            // Tutaj rozbijamy iterowany url na części, żeby spróbować zrobić dopasowanie z uwzględnieniem parametru
+            auto CurrentUriItems = Url | std::ranges::views::split('/');
+            auto CheckUriItems = UrlToMatch | std::ranges::views::split('/');
+
+            // jeśli ilość składowych się nie zgadza, to nie mamy dopasowania i idziemy dalej
+            auto it1 = std::ranges::begin(CurrentUriItems);
+            auto end1 = std::ranges::end(CurrentUriItems);
+            auto it2 = std::ranges::begin(CheckUriItems);
+            auto end2 = std::ranges::end(CheckUriItems);
+            while (it1 != end1 && it2 != end2)
+            {
+                ++it1;
+                ++it2;
+            }
+            if (it1 != end1 || it2 != end2) continue;
+
+            // tutaj sprawdzamy kolejne składowe, porównując je i robiąc ewentualne dopasowania
+            for (size_t i = 0; i < CurrentUriItems.size(); ++i)
+            {
+                bool Match{true};
+                it1 = std::ranges::begin(CurrentUriItems);
+                it2 = std::ranges::begin(CheckUriItems);
+                while (it1 != end1 && it2 != end2)
+                {
+                    std::string_view segment1((*it1).begin(), (*it1).end());
+                    std::string_view segment2((*it2).begin(), (*it2).end());
+                    if (segment1 != segment2)
+                    {
+                        if (!(*it2).empty() && (*it2)[0] == ':')
+                        {
+                            UriParams[segment2.substr(1).data()] = segment1.data();
+                        }
+                        else
+                        {
+                            Match = false;
+                            break;
+                        }
+                    }
+                    ++it1;
+                    ++it2;
+                }
+                if (it1 != end1 || it2 != end2)
+                {
+                    Match = false;
+                }
+                if (!Match)
+                {
+                    continue;
+                }
+                Found = it;
+            }
+        }
+    }
+
     if (Found != m_RequestHandlers.end())
     {
         // jeśli Url zawiera słowo 'save' lub 'delete', to chronimy dostęp do tej funkcji mechanizmem logowania
@@ -223,7 +289,6 @@ void Tilc::Apps::Www::TRequestHandler::HandleRequest()
             }
         }
     }
-
     // Call below guarantees OutputHeaders even if not << opertor was called. Because by default OutputHeaders is called
     // before first call of <<.
     OutputHeaders();

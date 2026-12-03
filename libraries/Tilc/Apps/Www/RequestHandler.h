@@ -70,6 +70,7 @@ namespace Tilc
                 std::vector<Tilc::TExtString> Headers;
                 std::unordered_map<Tilc::TExtString, Tilc::TExtString> GetVars;
                 std::unordered_map<Tilc::TExtString, Tilc::TExtString> PostVars;
+                std::unordered_map<Tilc::TExtString, Tilc::TExtString> UriParams;
 
                 TRequestHandler& operator<<(const std::string& val);
                 TRequestHandler& operator<<(const char* val);
