@@ -213,6 +213,15 @@ void Tilc::Apps::Www::TWwwApp::Index(TRequestHandler* rh)
 void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 {
 	Tilc::TExtString Content;
+
+	{
+		Tilc::TFile FileIndex((m_TemplateDir + "/index.html").c_str());
+		if (FileIndex.m_File)
+		{
+			FileIndex.ReadContent(Content);
+		}
+	}
+
 	size_t Pos = Content.find("{content}");
 	(*rh) << Content.substr(0, Pos);
 	(*rh) << rh->UriParams["product-slug"];

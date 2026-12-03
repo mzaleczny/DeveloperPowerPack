@@ -154,15 +154,16 @@ void Tilc::Apps::Www::TRequestHandler::HandleRequest()
     Tilc::TExtString Result;
     //os << "Url: " << Url << "<br/>";
     auto Found = m_RequestHandlers.find(Url);
+    auto MatchedFound = m_RequestHandlers.end();
     // jeśli dopasowanie dosłowne nie zostało znalezione, to próbujemy dopsować uwzględniając parametry w urlach routingu
     if (Found == m_RequestHandlers.end())
     {
         // w tym przypadku url nie został dopasowany, sprawdzamy więc wszystkie urle w m_RequestHandlers czy jest url
         // zawierający parametr, do którego da się dopasować bieżący Url (wpisany w przeglądarkę)
         // Rozbijamy url na części rozdzielone znakiem "/"
-        for (auto it = m_RequestHandlers.begin(); it != m_RequestHandlers.end(); ++it)
+        for (MatchedFound = m_RequestHandlers.begin(); MatchedFound != m_RequestHandlers.end(); ++MatchedFound)
         {
-            auto UrlToMatch = it->first;
+            auto UrlToMatch = MatchedFound->first;
             // jeśli bieżąco iterowany Url w m_RequestHandlers nie zawiera żadnego parametru, to idziemy do następnego
             if (UrlToMatch.find(":") == std::string::npos) continue;
             // Tutaj rozbijamy iterowany url na części, żeby spróbować zrobić dopasowanie z uwzględnieniem parametru
@@ -184,40 +185,38 @@ void Tilc::Apps::Www::TRequestHandler::HandleRequest()
             if (it1 != end1 || it2 != end2) continue;
 
             // tutaj sprawdzamy kolejne składowe, porównując je i robiąc ewentualne dopasowania
-            for (size_t i = 0; i < CurrentUriItemsSize; ++i)
+            bool Match{true};
+            it1 = std::ranges::begin(CurrentUriItems);
+            it2 = std::ranges::begin(CheckUriItems);
+            while (it1 != end1 && it2 != end2)
             {
-                bool Match{true};
-                it1 = std::ranges::begin(CurrentUriItems);
-                it2 = std::ranges::begin(CheckUriItems);
-                while (it1 != end1 && it2 != end2)
+                std::string_view segment1((*it1).begin(), (*it1).end());
+                std::string_view segment2((*it2).begin(), (*it2).end());
+                if (segment1 != segment2)
                 {
-                    std::string_view segment1((*it1).begin(), (*it1).end());
-                    std::string_view segment2((*it2).begin(), (*it2).end());
-                    if (segment1 != segment2)
+                    if (!segment2.empty() && segment2[0] == ':')
                     {
-                        if (!(*it2).empty() && (*it2)[0] == ':')
-                        {
-                            UriParams[segment2.substr(1).data()] = segment1.data();
-                        }
-                        else
-                        {
-                            Match = false;
-                            break;
-                        }
+                        UriParams[segment2.substr(1).data()] = segment1.data();
                     }
-                    ++it1;
-                    ++it2;
+                    else
+                    {
+                        Match = false;
+                        break;
+                    }
                 }
-                if (it1 != end1 || it2 != end2)
-                {
-                    Match = false;
-                }
-                if (!Match)
-                {
-                    continue;
-                }
-                Found = it;
+                ++it1;
+                ++it2;
             }
+            if (it1 != end1 || it2 != end2)
+            {
+                Match = false;
+            }
+            if (!Match)
+            {
+                continue;
+            }
+            Found = MatchedFound;
+            break;
         }
     }
 
