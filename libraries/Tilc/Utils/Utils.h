@@ -4,6 +4,7 @@
 #include <thread>
 #include <numeric>
 #include <vector>
+#include <ranges>
 
 namespace Tilc
 {
@@ -107,5 +108,74 @@ namespace Tilc
         }
     }
 #endif
+
+
+
+    /* Usage of trim_view:
+     * auto is_odd = [](int const n){return n%2 == 1;};
+     * std::vector<int> n { 1,1,2,3,5,6,4,7,7,9 };
+     * auto v = trim_view(n, is_odd);
+     * rg::copy(v, std::ostream_iterator<int>(std::cout, " "));
+     * prints 2 3 5 6 4
+     * or
+     * auto v = n | views::trim(is_odd);
+     * rg::copy(v, std::ostream_iterator<int>(std::cout, " "));
+    */
+    template<std::ranges::input_range R, typename P> requires std::ranges::view<R>
+    class trim_view : public std::ranges::view_interface<trim_view<R, P>>
+    {
+    private:
+        R base_{};
+        P pred_;
+        mutable std::ranges::iterator_t<R> begin_{ std::begin(base_) };
+        mutable std::ranges::iterator_t<R> end_{ std::end(base_) };
+        mutable bool evaluated_ = false;
+
+    private:
+        void ensure_evaluated() const
+        {
+            if (!evaluated_)
+            {
+                while (begin_ != std::end(base_) && pred_(*begin_)) { begin_ = std::next(begin_); }
+                while (end_ != begin_ && pred_(*std::prev(end_))) { end_ = std::prev(end_); }
+                evaluated_ = true;
+            }
+        }
+
+    public:
+        trim_view() requires std::default_initializable<R> && std::default_initializable<P> = default;
+
+        constexpr trim_view(R base, P pred)
+           : base_(std::move(base))
+           , pred_(std::move(pred))
+           , begin_(std::begin(base_))
+           , end_(std::end(base_))
+        {}
+
+        constexpr R base() const& { return base_; }
+        constexpr R base()&& { return std::move(base_); }
+        constexpr P const& pred() const { return pred_; }
+
+        constexpr auto begin() const
+        {
+            ensure_evaluated(); return begin_;
+        }
+        constexpr auto end() const
+        {
+            ensure_evaluated(); return end_;
+        }
+
+        constexpr auto size() requires std::ranges::sized_range<R>
+        {
+            return std::distance(begin_, end_);
+        }
+        constexpr auto size() const requires std::ranges::sized_range<const R>
+        {
+            return std::distance(begin_, end_);
+        }
+    };
+
+    template<class R, typename P>
+    trim_view(R&& base, P pred)->trim_view<std::ranges::views::all_t<R>, P>;
 
 }
