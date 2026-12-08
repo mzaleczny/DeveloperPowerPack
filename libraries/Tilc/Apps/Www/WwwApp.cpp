@@ -222,8 +222,25 @@ void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 		}
 	}
 
-	size_t Pos = Content.find("{content}");
-	(*rh) << Content.substr(0, Pos);
-	(*rh) << rh->UriParams["product-slug"];
-	(*rh) << Content.substr(Pos+9);
+	Tilc::Data::TDBDataRows Data;
+	const char* SqlStr = "SELECT * FROM products WHERE slug=? LIMIT 1";
+	Tilc::Apps::Www::DB->Select(SqlStr, {Tilc::Data::EDBFieldType::EDBFT_STRING}, {rh->UriParams["product-slug"]}, Data);
+	Tilc::TExtString Error = Tilc::Apps::Www::DB->GetErrorMessage();
+	if (!Error.empty())
+	{
+		(*rh) << Error << ": " << SqlStr << "\n";
+		return;
+	}
+
+	if (Data.size() > 0)
+	{
+		size_t Pos = Content.find("{content}");
+		(*rh) << Content.substr(0, Pos);
+		(*rh) << rh->UriParams["product-slug"] << ": " << Data[0][1];
+		(*rh) << Content.substr(Pos+9);
+	}
+	else
+	{
+		(*rh) << rh->UriParams["product-slug"] << ": " << Data.size();
+	}
 }
