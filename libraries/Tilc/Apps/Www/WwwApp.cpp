@@ -212,7 +212,7 @@ void Tilc::Apps::Www::TWwwApp::Index(TRequestHandler* rh)
 
 void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 {
-	Tilc::TExtString Content;
+	Tilc::TExtString Content, ProductDetails, ProductPicture;
 
 	{
 		Tilc::TFile FileIndex((m_TemplateDir + "/index.html").c_str());
@@ -222,8 +222,24 @@ void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 		}
 	}
 
+	{
+		Tilc::TFile File((m_TemplateDir + "/product-details.html").c_str());
+		if (File.m_File)
+		{
+			File.ReadContent(ProductDetails);
+		}
+	}
+
+	{
+		Tilc::TFile File((m_TemplateDir + "/product-picture.html").c_str());
+		if (File.m_File)
+		{
+			File.ReadContent(ProductPicture);
+		}
+	}
+
 	Tilc::Data::TDBDataRows Data;
-	const char* SqlStr = "SELECT * FROM products WHERE slug=? LIMIT 1";
+	const char* SqlStr = "SELECT id,name,slug,name_en,price,price_1,price_2,price_3,product_code,short_description,description,mini_map_file,css_class,created,modified FROM products WHERE slug=? LIMIT 1";
 	Tilc::Apps::Www::DB->Select(SqlStr, {Tilc::Data::EDBFieldType::EDBFT_STRING}, {rh->UriParams["product-slug"]}, Data);
 	Tilc::TExtString Error = Tilc::Apps::Www::DB->GetErrorMessage();
 	if (!Error.empty())
@@ -234,13 +250,32 @@ void Tilc::Apps::Www::TWwwApp::ProductDetails(TRequestHandler* rh)
 
 	if (Data.size() > 0)
 	{
+		Tilc::TExtString Prod = ProductDetails, Pictures, Pic;
+		Prod.StrReplace("{product_name}", Tilc::Unescape(Data[0][1]));
+		Prod.StrReplace("{description}", Tilc::Unescape(Data[0][10]));
+
+		// teraz pobieramu nazwy obrazków/miniatur
+        Tilc::TExtString DbFname = Tilc::TExtString("./db/") + "products_pictures_" + Data[0][0] + ".db";
+        if (std::filesystem::exists(DbFname.c_str()))
+        {
+			Tilc::Data::TDBSQLite DB(DbFname.c_str());
+			Tilc::Data::TDBDataRows Rows;
+			// First get miniatures
+			DB.Select("SELECT id, name FROM miniatures ORDER BY id ASC", {}, {}, Rows);
+			for (auto& Row : Rows)
+			{
+				Pic = ProductPicture;
+				Pic.StrReplace("{picture}", "/shop/pl/products/get-image?id=" + Data[0][0] + "&type=pictures&name=" + Row[1]);
+				Pic.StrReplace("{miniature}", "/shop/pl/products/get-image?id=" + Data[0][0] + "&type=miniatures&name=" + Row[1]);
+				Pic.StrReplace("{picture-name}", Row[1]);
+				Pictures += Pic;
+			}
+			Prod.StrReplace("{pictures}", Pictures);
+		}
+
 		size_t Pos = Content.find("{content}");
 		(*rh) << Content.substr(0, Pos);
-		(*rh) << rh->UriParams["product-slug"] << ": " << Data[0][1];
+		(*rh) << Prod;
 		(*rh) << Content.substr(Pos+9);
-	}
-	else
-	{
-		(*rh) << rh->UriParams["product-slug"] << ": " << Data.size();
 	}
 }
