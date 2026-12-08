@@ -86,7 +86,6 @@ int Tilc::Data::TDBMySQL::Select(MYSQL_STMT* stmt, TDBDataRows& DataRows)
     DataRows.clear();
 
     unsigned int field_count = tilc_mysql_stmt_field_count(stmt);
-    LastError = tilc_mysql_stmt_error(stmt);
     if (field_count < 1) return 0;
 
     // Pobieramy metadane raz dla prepared statement
@@ -225,15 +224,35 @@ int Tilc::Data::TDBMySQL::Select(const char* Sql, const TDBFieldTypes& FieldType
 {
     TStringVector Input = FieldValues;
     MYSQL_STMT* stmt = tilc_mysql_stmt_init(m_Conn);
-    tilc_mysql_stmt_prepare(stmt, Sql, strlen(Sql));
-    std::vector<MYSQL_BIND> InputBind(FieldValues.size());
-    memset(&InputBind[0], 0, sizeof(MYSQL_BIND) * InputBind.size());
-    for (size_t i = 0; i < Input.size(); ++i)
+    if (!stmt) return 0;
+
+    if (tilc_mysql_stmt_prepare(stmt, Sql, strlen(Sql)) != 0)
     {
-        InputBind[i].buffer_type = MYSQL_TYPE_STRING;
-        InputBind[i].buffer = Input[i].data();
-        tilc_mysql_stmt_bind_param(stmt, &InputBind[i]);
+        tilc_mysql_stmt_close(stmt);
+        return 0;
     }
+
+    const size_t param_count = Input.size();
+    std::vector<MYSQL_BIND> InputBind(param_count);
+    std::vector<unsigned long> InputLengths(param_count);
+
+    if (param_count > 0)
+    {
+        memset(InputBind.data(), 0, sizeof(MYSQL_BIND) * param_count);
+
+        for (size_t i = 0; i < param_count; ++i)
+        {
+            InputLengths[i] = static_cast<unsigned long>(Input[i].size());
+            InputBind[i].buffer_type = MYSQL_TYPE_STRING;
+            InputBind[i].buffer = InputLengths[i] > 0 ? Input[i].data() : nullptr;
+            InputBind[i].buffer_length = InputLengths[i];
+            InputBind[i].length = &InputLengths[i];
+        }
+
+        // Wywołanie RAZ dla całej tablicy InputBind, po pętli!
+        tilc_mysql_stmt_bind_param(stmt, InputBind.data());
+    }
+
     int Result = Select(stmt, DataRows);
     tilc_mysql_stmt_close(stmt);
     return Result;
