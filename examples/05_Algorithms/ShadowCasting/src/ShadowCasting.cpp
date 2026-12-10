@@ -5,6 +5,8 @@
 #include <iostream>
 #include <string>
 #include "Tilc/Tilc.h"
+#include "Tilc/Graphics/GraphicsUtils.h"
+#include "Tilc/Graphics/ShapeOutline.h"
 
 int constexpr const MBTN_LEFT = 1;
 int constexpr const MBTN_RIGHT = 2;
@@ -57,7 +59,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		World->m_Cells[y * World->m_WorldWidth + (World->m_WorldWidth - 2)].m_Exists = true;
 	}
 
-    LightSprite = IMG_Load("../../../assets/RadialGradient.png");
+    LightSprite = IMG_Load("../../../../assets/RadialGradient.png");
     if (!LightSprite)
     {
         std::cerr << "ERROR: Cannot load LightSprite" << std::endl;
@@ -161,7 +163,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 		int LightColor = 0xffffffff;
 		int RedColor = 0xff0000ff;
 		int r = 50;
-        SDL_Rect LightRect{ MousePosition.x - 256, MousePosition.y - 256, 512, 512 };
+        SDL_Rect LightRect{ static_cast<int>(MousePosition.x - 256), static_cast<int>(MousePosition.y - 256), 512, 512 };
 		SDL_ClearSurface(Screen, 0.0f, 0.0f, 0.0f, 1.0f);
 
         SDL_ClearSurface(OffscreenLightTex, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -195,24 +197,32 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 			}
 		}
 
-        for (int y = 0; y < Screen->h; ++y)
-        {
-            Uint32* DestPixels = (Uint32*)(((Uint8*)Screen->pixels) + (y * Screen->pitch));
-            Uint32* RayPixels = (Uint32*)(((Uint8*)OffscreenLightRay->pixels) + (y * OffscreenLightRay->pitch));
-            Uint32* TexPixels = (Uint32*)(((Uint8*)OffscreenLightTex->pixels) + (y * OffscreenLightTex->pitch));
-            for (int x = 0; x < Screen->w; ++x)
-            {
-                if (RayPixels[x] > 0)
-                {
-                    Uint8* DestPx = (Uint8*)(&DestPixels[x]);
-                    Uint8* SrcPx = (Uint8*)(&TexPixels[x]);
-                    DestPx[0] = 0xff;    // alpha: 255 - opaque
-                    DestPx[1] = SrcPx[1];// blue
-                    DestPx[2] = SrcPx[2];// green
-                    DestPx[3] = SrcPx[3];// red
-                }
-            }
-        }
+		const SDL_PixelFormatDetails* texFmt = SDL_GetPixelFormatDetails(OffscreenLightTex->format);
+		const SDL_PixelFormatDetails* dstFmt = SDL_GetPixelFormatDetails(Screen->format);
+
+		for (int y = 0; y < Screen->h; ++y)
+		{
+			Uint32* DestPixels = (Uint32*)(((Uint8*)Screen->pixels) + (y * Screen->pitch));
+			Uint32* RayPixels  = (Uint32*)(((Uint8*)OffscreenLightRay->pixels) + (y * OffscreenLightRay->pitch));
+			Uint32* TexPixels  = (Uint32*)(((Uint8*)OffscreenLightTex->pixels) + (y * OffscreenLightTex->pitch));
+
+			for (int x = 0; x < Screen->w; ++x)
+			{
+				if (RayPixels[x] > 0)
+				{
+					Uint8 r = 0, g = 0, b = 0, a = 0;
+					SDL_GetRGBA(TexPixels[x], texFmt, nullptr, &r, &g, &b, &a);
+
+					// Tłumienie jasności światła przez jego kanał alfa (0..255)
+					float alphaFactor = a / 255.0f;
+					Uint8 outR = static_cast<Uint8>(r * alphaFactor);
+					Uint8 outG = static_cast<Uint8>(g * alphaFactor);
+					Uint8 outB = static_cast<Uint8>(b * alphaFactor);
+
+					DestPixels[x] = SDL_MapRGBA(dstFmt, nullptr, outR, outG, outB, 255);
+				}
+			}
+		}
         //SDL_BlitSurface(OffscreenLightTex, nullptr, Screen, nullptr);
 
 		// Shapes
