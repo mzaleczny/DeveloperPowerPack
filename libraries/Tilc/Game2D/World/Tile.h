@@ -32,6 +32,7 @@ namespace Tilc::Game2D
 		std::string m_Name;
 		Tilc::TVector2D<float> m_Friction;
 		bool m_Deadly;
+		std::vector<SDL_FRect> m_TileCollisionsRects;
 
 		bool operator<(TTileInfo* RightElem)
 		{

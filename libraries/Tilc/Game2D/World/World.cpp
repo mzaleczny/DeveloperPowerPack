@@ -201,6 +201,18 @@ void Tilc::Game2D::TWorld2D::LoadTiles(const std::string& TilesImageResourceName
 			}
 			TTileInfo* Tile = new TTileInfo(TileId, TileSet.m_TileSetTexture->w, TileSet.m_TileSetTexture->h, TileWidth, TileHeight);
 			KeyStream >> Tile->m_Name >> Tile->m_Friction.x >> Tile->m_Friction.y >> Tile->m_Deadly;
+
+			std::string CollisionItem;
+			KeyStream >> CollisionItem;
+			while (CollisionItem == "COLLISION")
+			{
+				SDL_FRect CollisionRect;
+				KeyStream >> CollisionRect.x >> CollisionRect.y >> CollisionRect.w >> CollisionRect.h;
+				Tile->m_TileCollisionsRects.push_back(CollisionRect);
+				CollisionItem = "";
+				KeyStream >> CollisionItem;
+			}
+
 			TileSet.m_TileSet.push_back(Tile);
 		}
 	}
