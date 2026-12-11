@@ -176,7 +176,7 @@ void Tilc::Game2D::TEntityBase::CheckCollisions()
 		for (int y = FromY; y <= ToY; ++y)
 		{
 			TTile* Tile = ReferenceLayer->m_TileMap[y * ReferenceLayer->m_MapWidth + x];
-			if (!Tile)
+			if (!Tile || Tile->m_Properties->m_TileCollisionsRects.empty())
 			{
 				continue;
 			}
@@ -184,8 +184,11 @@ void Tilc::Game2D::TEntityBase::CheckCollisions()
 			SDL_FRect Intersection;
 			SDL_GetRectIntersectionFloat(&m_BoundingBox, &TileBounds, &Intersection);
 			float Area = Intersection.w * Intersection.h;
-			TCollisionElement CollisionElement(Area, Tile->m_Properties, TileBounds);
-			m_Collisions.emplace_back(CollisionElement);
+			if (Area > 0.0f)
+			{
+				TCollisionElement CollisionElement(Area, Tile->m_Properties, TileBounds);
+				m_Collisions.emplace_back(CollisionElement);
+			}
 			if (Tile->m_Warp && m_Type == EEntityType::Player)
 			{
 				World->LoadNext();
