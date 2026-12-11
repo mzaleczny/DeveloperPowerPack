@@ -4,7 +4,8 @@ namespace Tilc::Game2D::Sprite
 {
 	enum class EDirection
 	{
-		Top = 0,
+		None = 0,
+		Top,
 		Right,
 		Bottom,
 		Left

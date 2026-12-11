@@ -69,6 +69,19 @@ namespace Tilc::Game2D
         virtual void SetState(EEntityState State);
         void Move(float dx, float dy);
         void AddVelocity(float dx, float dy);
+        void SetVelocity(float x, float y)
+        {
+            m_Velocity.x = x;
+            m_Velocity.y = y;
+        }
+        void SetVelocityX(float x)
+        {
+            m_Velocity.x = x;
+        }
+        void SetVelocityY(float y)
+        {
+            m_Velocity.y = y;
+        }
         inline void Accelerate(float dx, float dy)
         {
             m_Acceleration.x += dx;
@@ -118,6 +131,7 @@ namespace Tilc::Game2D
         // Flags for remembering axis collisions.
         bool m_CollidingOnX;
         bool m_CollidingOnY;
+        bool m_DoAcceleration{};
         TCollisions m_Collisions;
         TMapLayer* ReferenceLayer = nullptr;
 

@@ -243,10 +243,12 @@ void Tilc::TGame::LoadFontsFromConfig(Tilc::TExtString FontResource)
 
 void Tilc::TGame::Update()
 {
-	const Uint64 Now = SDL_GetTicks();
-	m_LastFrameMilliseconds = static_cast<float>(Now - Tilc::GameObject->m_TotalElapsed);
-	m_LastFrameDeltaTime = m_LastFrameMilliseconds / 1000.0f;
-
+	static Uint64 LastFrameCounter{};
+	const Uint64 Now = SDL_GetTicksNS();
+	m_LastFrameDeltaTime = static_cast<float>(Now - LastFrameCounter) / 1'000'000'000.0f;
+	m_TotalElapsed += Now - LastFrameCounter;
+	LastFrameCounter = Now;
+	m_LastFrameMilliseconds = static_cast<float>(m_LastFrameDeltaTime * 1000.0f);
 	if (m_Context.m_EntityManager && m_Context.m_EntityManager->IsPlayerLoaded())
 	{
 		Tilc::Game2D::TEntityBase* Player = m_Context.m_EntityManager->Find("Player");
@@ -265,8 +267,6 @@ void Tilc::TGame::Update()
 	}
 
 	m_Context.m_StateManager.Update(m_LastFrameDeltaTime);
-
-	m_TotalElapsed += static_cast<Uint64>(m_LastFrameMilliseconds);
 }
 
 void Tilc::TGame::Render()

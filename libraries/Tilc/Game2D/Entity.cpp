@@ -133,7 +133,10 @@ void Tilc::Game2D::TEntityBase::Update(float DeltaTime)
 {
 	float Gravity = World->GetGravity();
 	Accelerate(0, Gravity);
-	AddVelocity(m_Acceleration.x * DeltaTime, m_Acceleration.y * DeltaTime);
+	if (m_DoAcceleration)
+	{
+		AddVelocity(m_Acceleration.x * DeltaTime, m_Acceleration.y * DeltaTime);
+	}
 	SetAcceleration(0.0f, 0.0f);
 
 	Tilc::TVector2D<float> FrictionValue;
@@ -156,7 +159,7 @@ void Tilc::Game2D::TEntityBase::Update(float DeltaTime)
 
 	float FrictionX = (m_Speed.x * FrictionValue.x) * DeltaTime;
 	float FrictionY = (m_Speed.y * FrictionValue.y) * DeltaTime;
-	ApplyFriction(FrictionX, FrictionY);
+	//ApplyFriction(FrictionX, FrictionY);
 	Tilc::TVector2D<float> DeltaPos = m_Velocity * DeltaTime;
 	Move(DeltaPos.x, DeltaPos.y);
 	m_CollidingOnX = false;

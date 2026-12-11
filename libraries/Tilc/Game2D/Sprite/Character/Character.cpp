@@ -36,13 +36,43 @@ void Tilc::Game2D::Sprite::TCharacter::Move(const EDirection& Direction)
 
 	m_SpriteSheet.SetDirection(Direction);
 
-	if (Direction == EDirection::Left)
+	if (m_DoAcceleration)
 	{
-		Accelerate(-m_Speed.x, 0);
+		if (Direction == EDirection::Left)
+		{
+			Accelerate(-m_Speed.x, 0);
+		}
+		else if (Direction == EDirection::Right)
+		{
+			Accelerate(m_Speed.x, 0);
+		}
+		else if (Direction == EDirection::Top)
+		{
+			Accelerate(0, -m_Speed.y);
+		}
+		else if (Direction == EDirection::Bottom)
+		{
+			Accelerate(0, m_Speed.y);
+		}
 	}
 	else
 	{
-		Accelerate(m_Speed.x, 0);
+		if (Direction == EDirection::Left)
+		{
+			SetVelocityX(-m_Speed.x);
+		}
+		else if (Direction == EDirection::Right)
+		{
+			SetVelocityX(m_Speed.x);
+		}
+		else if (Direction == EDirection::Top)
+		{
+			SetVelocityY(-m_Speed.y);
+		}
+		else if (Direction == EDirection::Bottom)
+		{
+			SetVelocityY(m_Speed.y);
+		}
 	}
 
 	if (m_State == EEntityState::Idle)
@@ -146,6 +176,10 @@ void Tilc::Game2D::Sprite::TCharacter::Load(const Tilc::TExtString& FileName)
 			else if (Type == "Damage")
 			{
 				KeyStream >> m_Damage;
+			}
+			else if (Type == "DoAcceleration")
+			{
+				KeyStream >> m_DoAcceleration;
 			}
 			else
 			{
