@@ -7,6 +7,8 @@
 #include <glm/glm.hpp>
 #include <string>
 #include <map>
+
+#include "SDL3/SDL_log.h"
 #include "Tilc/DllGlobals.h"
 #include "Tilc/Utils/Vector.h"
 
@@ -60,11 +62,13 @@ namespace Tilc::Graphics::OpenGL
         void AddUniform(const std::string_view uniform)
         {
             m_UniformLocations[m_Pipeline].emplace(uniform.data(), glGetUniformLocation(m_Pipeline, uniform.data()));
+            //SDL_Log("Added for shader %u: %s = %d\n", m_Pipeline, uniform.data(), m_UniformLocations[m_Pipeline][uniform.data()]);
         }
 
         void AddUniform(GLuint Shader, const std::string_view uniform)
         {
             m_UniformLocations[Shader].emplace(uniform.data(), glGetUniformLocation(Shader, uniform.data()));
+            //SDL_Log("Added for shader %u: %s = %d\n", Shader, uniform.data(), m_UniformLocations[Shader][uniform.data()]);
         }
 
         // utility uniform functions
