@@ -41,7 +41,10 @@ else()
     endif()
 endif()
 
-set(TilcOutDir "out")
+if( NOT TilcOutDir )
+    set(TilcOutDir "out")
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     if(TILC_OUT_DIR)
         set(TilcOutDir ${TILC_OUT_DIR})
@@ -51,7 +54,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(ASSIMP_LIBRARY "${TilcBuildDir}/external_assimp-build/bin/libassimp${LibSuffix}.so")
     message(${TilcBuildDir})
 else()
-    set(TilcBuildDir "${CMAKE_CURRENT_LIST_DIR}/../out/build/${BinDir}")
+    set(TilcBuildDir "${CMAKE_CURRENT_LIST_DIR}/../${TilcBuildDir}/build/${BinDir}")
 
     if(EXISTS "${TilcBuildDir}/${LibName}Shared.lib")
         if ("${LibSuffix}" STREQUAL "d")
@@ -69,16 +72,22 @@ else()
     endif()
 endif()
 
+if(EXISTS "${TilcBuildDir}/../../../.cache" AND IS_DIRECTORY "${MY_DIR}")
+    set(CacheDir "${TilcBuildDir}/../../../.cache")
+else()
+    set(CacheDir "${TilcBuildDir}/../.cache")
+endif()
+
 add_library(${LibName} INTERFACE)
 target_include_directories(${LibName} INTERFACE ${CMAKE_CURRENT_BINARY_DIR}
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3/include>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3_image/include>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3_mixer/include>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3_ttf/include>"
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/../Glad/include>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/glm>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3_ttf/external/freetype/include>"
-    "$<BUILD_INTERFACE:${TilcBuildDir}/../../../.cache/SDL3_ttf/external/harfbuzz/src>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3_image/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3_mixer/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3_ttf/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/../Glad/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/glm>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3_ttf/external/freetype/include>"
+    "$<BUILD_INTERFACE:${CacheDir}/SDL3_ttf/external/harfbuzz/src>"
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/..>"
     "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>")
 
