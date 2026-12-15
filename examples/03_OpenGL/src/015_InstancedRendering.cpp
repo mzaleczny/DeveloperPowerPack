@@ -11,6 +11,12 @@
 #include <chrono>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 Tilc::Graphics::OpenGL::TPipeline* Pipeline;
 std::vector<Tilc::Graphics::TMesh*> Meshes;
@@ -76,8 +82,9 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform(Pipeline->m_VertexShader, "Model");
 
-	Tilc::Graphics::LoadMeshesFromFile("assets/dwarf.x", Meshes, Pipeline);
+	Tilc::Graphics::LoadMeshesFromFile("assets/dwarf.x", Meshes, Pipeline, true);
 
 	if (Meshes.size() < 1 || !Meshes[0])
 	{

@@ -10,6 +10,12 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -47,12 +53,25 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "CameraPosition");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.Position");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.Ambient");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Ambient");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Shininess");
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "Model");
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "MVP");
+
 	PipelineDrawLight = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_cube.fs");
 	if (!PipelineDrawLight)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineDrawLight->AddUniform(PipelineDrawLight->m_VertexShader, "MVP");
 
 	Mesh = new TStaticMesh(PipelineScene);
 	if (!Mesh)
@@ -110,8 +129,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	Tilc::GameObject->Update();
 
 	Tilc::TMatrix4<float> ModelMatrix(1.0f), ViewMatrix, MVP;
-	ModelMatrix = Tilc::RotateAroundZAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed * 0.001f);
-	ModelMatrix = Tilc::RotateAroundYAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed * 0.001f);
+	ModelMatrix = Tilc::RotateAroundZAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
+	ModelMatrix = Tilc::RotateAroundYAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
 	//Tilc::TMatrix4<float> MVPMatrix = ProjectionMatrix * Tilc::GameObject->GetCurrentCamera()->UpdateViewMarix() * ModelMatrix;
 
 	glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);

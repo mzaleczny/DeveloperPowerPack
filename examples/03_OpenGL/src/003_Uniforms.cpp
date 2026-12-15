@@ -10,6 +10,9 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -66,6 +69,7 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform("OurColor");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)

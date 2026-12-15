@@ -11,6 +11,12 @@
 #include <chrono>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 
 class TStaticMesh : public Tilc::Graphics::TMesh
@@ -83,6 +89,7 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform(Pipeline->m_VertexShader, "MVP");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)
@@ -106,7 +113,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 SDL_AppResult SDL_AppIterate(void* appstate)
 {
 	static SDL_Window* window = Tilc::GameObject->GetContext()->m_Window->GetRenderWindow();
-	float angle = Tilc::GameObject->m_TotalElapsed / 1000.0f;
+	float angle = Tilc::GameObject->m_TotalElapsed / 1000000 / 1000.0f;
 	float R = 0.5f;
 	Tilc::GameObject->Update();
 

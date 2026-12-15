@@ -10,6 +10,12 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -82,6 +88,7 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform(Pipeline->m_VertexShader, "MVP");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)
@@ -133,8 +140,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	Tilc::GameObject->Update();
 
 	Tilc::TMatrix4<float> ModelMatrix(1.0f);
-	ModelMatrix = Tilc::RotateAroundZAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed * 0.001f);
-	ModelMatrix = Tilc::RotateAroundYAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed * 0.001f);
+	ModelMatrix = Tilc::RotateAroundZAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
+	ModelMatrix = Tilc::RotateAroundYAxis(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
 	Tilc::TMatrix4<float> MVPMatrix = ProjectionMatrix * Tilc::GameObject->GetCurrentCamera()->UpdateViewMatrix() * ModelMatrix;
 
 	glViewport(0, 0, SCR_WIDTH, SCR_HEIGHT);

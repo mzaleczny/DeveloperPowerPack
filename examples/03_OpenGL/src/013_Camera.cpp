@@ -11,6 +11,12 @@
 #include <chrono>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 
 class TStaticMesh : public Tilc::Graphics::TMesh
@@ -89,6 +95,7 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform(Pipeline->m_VertexShader, "Model");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)
@@ -121,7 +128,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	//Tilc::TMatrix4<float> ModelMatrix = Tilc::Translate(Tilc::TMatrix4<float>(1.0f), v);
 	// Apply rotation to it
 	Tilc::TMatrix4<float> ModelMatrix(1.0f);
-	ModelMatrix = Tilc::RotateAroundVector(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000.0f, Tilc::TVector3D<float>(0.0f, 0.0f, 1.0f));
+	ModelMatrix = Tilc::RotateAroundVector(ModelMatrix, Tilc::GameObject->m_TotalElapsed / 1000000 / 1000.0f, Tilc::TVector3D<float>(0.0f, 0.0f, 1.0f));
 	// and translate back in opposite direction
 	ModelMatrix = Tilc::Translate(ModelMatrix, -v);
 

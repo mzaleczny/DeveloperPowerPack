@@ -11,6 +11,12 @@
 #include <chrono>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 Tilc::Graphics::OpenGL::TPipeline* Pipeline;
 class TStaticMesh : public Tilc::Graphics::TMesh
@@ -113,6 +119,8 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	Pipeline->AddUniform(Pipeline->m_VertexShader, "V");
+	Pipeline->AddUniform(Pipeline->m_GeometryShader, "P");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)

@@ -2,12 +2,22 @@ cmake_minimum_required(VERSION 3.29)
 
 project(SDL3_OpenGL_Tilc_Samples VERSION 1.0)
 
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_SOURCE_DIR}/../../libraries/cmake")
+set(TilcLibDirectory "${CMAKE_SOURCE_DIR}/../../libraries")
+set(TilcOutDir "cmake-build-debug")
+set(OutDirectory "cmake-build-debug")
+list(APPEND CMAKE_PREFIX_PATH "${TilcLibDirectory}/cmake")
 find_package(Tilc REQUIRED)
 
+# Sprawdza, czy podkatalog istnieje i jest katalogiem (nie zwykłym plikiem)
+if(NOT IS_DIRECTORY "./data")
+    file(COPY "data" DESTINATION "./")
+endif()
+if(NOT IS_DIRECTORY "./assets")
+    file(COPY "assets" DESTINATION "./")
+endif()
 
 add_library(${PROJECT_NAME}_compiler_flags INTERFACE)
-target_compile_features(${PROJECT_NAME}_compiler_flags INTERFACE cxx_std_23)
+target_compile_features(${PROJECT_NAME}_compiler_flags INTERFACE cxx_std_26)
 
 
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")
@@ -35,10 +45,15 @@ function(AddAndConfigureProgram TARGET_NAME PROGRAM_FILES)
     else()
         target_include_directories(${TARGET_NAME} PUBLIC ${CMAKE_CURRENT_BINARY_DIR}
             "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src>"
+            "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/../../libraries/${OutDirectory}/external_assimp-build/bin>"
+            "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/../../libraries/${OutDirectory}/external_sdl3-build>"
+            "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/../../libraries/${OutDirectory}/external_sdl3_image-build>"
+            "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/../../libraries/${OutDirectory}/external_sdl3_ttf-build>"
+            "$<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/../../libraries/${OutDirectory}/external_sdl3_mixer-build>"
         )
     endif()
 
-    target_link_libraries(${TARGET_NAME} PUBLIC ${PROJECT_NAME}_compiler_flags Tilc::Tilc)
+    target_link_libraries(${TARGET_NAME} PUBLIC ${PROJECT_NAME}_compiler_flags Tilc::Tilc SDL3 SDL3_image SDL3_ttf SDL3_mixer)
     target_link_options(${TARGET_NAME} PRIVATE "${SetSubsystem}")
     set_target_properties(${TARGET_NAME} PROPERTIES LINKER_LANGUAGE CXX)
     set_property(TARGET ${TARGET_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})

@@ -10,6 +10,12 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -47,12 +53,31 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "CameraPosition");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "DirectionalLight.Direction");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "DirectionalLight.LightComponents.Ambient");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "DirectionalLight.LightComponents.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "DirectionalLight.LightComponents.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.Position");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.LightComponents.Ambient");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.LightComponents.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.LightComponents.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.ConstantAttenuationFactor");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.LinearAttenuationFactor");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Light.QuadraticAttenuationFactor");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Shininess");
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "Model");
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "MVP");
+
 	PipelineDrawLight = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_cube.fs");
 	if (!PipelineDrawLight)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineDrawLight->AddUniform(PipelineDrawLight->m_VertexShader, "MVP");
 
 	Mesh = new TStaticMesh(PipelineScene);
 	if (!Mesh)
@@ -127,8 +152,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	{
 		ModelMatrix[i] = Tilc::TMatrix4<float>(1.0f);
 		ModelMatrix[i] = Tilc::Translate(ModelMatrix[i], CratePosition[i]);
-		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
-		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
 		MVPMatrix[i] = ProjectionMatrix * ViewMatrix * ModelMatrix[i];
 	}
 
