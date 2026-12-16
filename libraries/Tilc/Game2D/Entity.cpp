@@ -161,19 +161,50 @@ void Tilc::Game2D::TEntityBase::Update(float DeltaTime)
 	float FrictionY = (m_Speed.y * FrictionValue.y) * DeltaTime;
 	//ApplyFriction(FrictionX, FrictionY);
 	Tilc::TVector2D<float> DeltaPos = m_Velocity * DeltaTime;
-	Move(DeltaPos.x, DeltaPos.y);
-	m_CollidingOnX = false;
-	m_CollidingOnY = false;
-	CheckCollisions();
-	ResolveCollisions();
+	if (fabs(DeltaPos.x) > 0.0f)
+	{
+		Tilc::TVector2D<float> OldPosition = m_Position;
+		Move(DeltaPos.x, 0.0f);
+		m_CollidingOnX = false;
+		m_CollidingOnY = false;
+		CheckCollisions();
+		if (!m_Collisions.empty())
+		{
+			m_Position = OldPosition;
+			m_Collisions.clear();
+		}
+	}
+	if (fabs(DeltaPos.y) > 0.0f)
+	{
+		Tilc::TVector2D<float> OldPosition = m_Position;
+		Move(0.0f, DeltaPos.y);
+		m_CollidingOnX = false;
+		m_CollidingOnY = false;
+		CheckCollisions();
+		if (!m_Collisions.empty())
+		{
+			m_Position = OldPosition;
+			m_Collisions.clear();
+		}
+	}
+	//ResolveCollisions();
 }
 
 void Tilc::Game2D::TEntityBase::CheckCollisions()
 {
+	if (m_State == EEntityState::Idle) return;
 	int FromX = floor(m_BoundingBox.x / ReferenceLayer->m_TileWidth);
 	int ToX = floor((m_BoundingBox.x + m_BoundingBox.w) / ReferenceLayer->m_TileWidth);
 	int FromY = floor(m_BoundingBox.y / ReferenceLayer->m_TileHeight);
 	int ToY = floor((m_BoundingBox.y + m_BoundingBox.h) / ReferenceLayer->m_TileHeight);
+	if (FromX > 0)
+	{
+		FromX--;
+	}
+	if (FromY > 0)
+	{
+		FromY--;
+	}
 	for (int x = FromX; x <= ToX; ++x)
 	{
 		for (int y = FromY; y <= ToY; ++y)
@@ -183,20 +214,29 @@ void Tilc::Game2D::TEntityBase::CheckCollisions()
 			{
 				continue;
 			}
-			SDL_FRect TileBounds{ (float)x * ReferenceLayer->m_TileWidth, (float)y * ReferenceLayer->m_TileHeight, (float)ReferenceLayer->m_TileWidth, (float)ReferenceLayer->m_TileHeight };
-			SDL_FRect Intersection;
-			SDL_GetRectIntersectionFloat(&m_BoundingBox, &TileBounds, &Intersection);
-			float Area = Intersection.w * Intersection.h;
-			if (Area > 0.0f)
+			for (auto CollisionRect : Tile->m_Properties->m_TileCollisionsRects)
 			{
-				TCollisionElement CollisionElement(Area, Tile->m_Properties, TileBounds);
-				m_Collisions.emplace_back(CollisionElement);
+				SDL_FRect TileBounds{ (float)x * ReferenceLayer->m_TileWidth + CollisionRect.x, (float)y * ReferenceLayer->m_TileHeight + CollisionRect.y, CollisionRect.w, CollisionRect.h };
+				SDL_FRect Intersection;
+				SDL_GetRectIntersectionFloat(&m_BoundingBox, &TileBounds, &Intersection);
+				if (Intersection.w > 0.0f && Intersection.h > 0.0f)
+				{
+					float Area = Intersection.w * Intersection.h;
+					if (Area > 0.0f)
+					{
+						TCollisionElement CollisionElement(Area, Tile->m_Properties, TileBounds);
+						m_Collisions.emplace_back(CollisionElement);
+						if (Tile->m_Warp && m_Type == EEntityType::Player)
+						{
+							World->LoadNext();
+						}
+						break;
+					}
+				}
 			}
-			if (Tile->m_Warp && m_Type == EEntityType::Player)
-			{
-				World->LoadNext();
-			}
+			if (!m_Collisions.empty()) break;
 		}
+		if (!m_Collisions.empty()) break;
 	}
 }
 
