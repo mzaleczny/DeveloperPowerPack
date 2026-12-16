@@ -135,9 +135,9 @@ void Tilc::Game2D::Sprite::TSpriteSheet::SetDirection(EDirection Direction)
 	m_AnimationCurrent->CropSprite();
 }
 
-bool Tilc::Game2D::Sprite::TSpriteSheet::SetAnimation(const std::string& Name, const bool& Play, const bool& Loop)
+bool Tilc::Game2D::Sprite::TSpriteSheet::SetAnimation(const std::string_view Name, const bool& Play, const bool& Loop)
 {
-	auto Itr = m_Animations.find(Name);
+	auto Itr = m_Animations.find(Name.data());
 	if (Itr == m_Animations.end())
 	{
 		return false;
@@ -160,6 +160,16 @@ bool Tilc::Game2D::Sprite::TSpriteSheet::SetAnimation(const std::string& Name, c
 	}
 	m_AnimationCurrent->CropSprite();
 
+	return true;
+}
+
+bool Tilc::Game2D::Sprite::TSpriteSheet::HasAnimation(const std::string_view Name)
+{
+	auto Itr = m_Animations.find(Name.data());
+	if (Itr == m_Animations.end())
+	{
+		return false;
+	}
 	return true;
 }
 

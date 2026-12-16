@@ -75,10 +75,7 @@ void Tilc::Game2D::Sprite::TCharacter::Move(const EDirection& Direction)
 		}
 	}
 
-	if (m_State == EEntityState::Idle)
-	{
-		SetState(EEntityState::Walk);
-	}
+	SetState(EEntityState::Walk);
 }
 
 void Tilc::Game2D::Sprite::TCharacter::Jump()
@@ -201,11 +198,11 @@ void Tilc::Game2D::Sprite::TCharacter::Update(float DeltaTime)
 
 	if (m_State != EEntityState::Die && m_State != EEntityState::Attack && m_State != EEntityState::Hurt)
 	{
-		if (fabs(m_Velocity.y) >= 0.001f)
+		if (fabs(m_JumpVelocity) > 0.001f && fabs(m_Velocity.y) >= 0.001f)
 		{
 			SetState(EEntityState::Jump);
 		}
-		else if (fabs(m_Velocity.x) >= 0.1f)
+		else if (fabs(m_Velocity.x) >= 0.1f || fabs(m_Velocity.y) >= 0.1f)
 		{
 			SetState(EEntityState::Walk);
 		}
@@ -243,9 +240,31 @@ void Tilc::Game2D::Sprite::TCharacter::UpdateAttackBoundingBox()
 void Tilc::Game2D::Sprite::TCharacter::Animate()
 {
 	EEntityState State = m_State;
-	if (State == EEntityState::Walk && m_SpriteSheet.GetCurrentAnimation()->GetName() != "Walk")
+	if (State == EEntityState::Walk)
 	{
-		m_SpriteSheet.SetAnimation("Walk", true, true);
+		if (m_SpriteSheet.HasAnimation("Walk"))
+		{
+			m_SpriteSheet.SetAnimation("Walk", true, true);
+		}
+		else
+		{
+			if (m_Velocity.x > 0.0f)
+			{
+				m_SpriteSheet.SetAnimation("MoveRight", true, true);
+			}
+			else if (m_Velocity.x < 0.0f)
+			{
+				m_SpriteSheet.SetAnimation("MoveLeft", true, true);
+			}
+			else if (m_Velocity.y > 0.0f)
+			{
+				m_SpriteSheet.SetAnimation("MoveDown", true, true);
+			}
+			else if (m_Velocity.y < 0.0f)
+			{
+				m_SpriteSheet.SetAnimation("MoveUp", true, true);
+			}
+		}
 	}
 	else if (State == EEntityState::Jump && m_SpriteSheet.GetCurrentAnimation()->GetName() != "Jump")
 	{

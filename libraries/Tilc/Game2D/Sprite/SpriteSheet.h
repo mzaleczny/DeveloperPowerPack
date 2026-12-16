@@ -70,7 +70,8 @@ namespace Tilc::Game2D::Sprite
 		{
 			return m_AnimationCurrent;
 		}
-		bool SetAnimation(const std::string& Name, const bool& Play = false, const bool& Loop = false);
+		bool SetAnimation(const std::string_view Name, const bool& Play = false, const bool& Loop = false);
+		bool HasAnimation(const std::string_view Name);
 		void Update(const float& DeltaTime);
 		inline void Draw(SDL_Surface* Destination)
 		{
