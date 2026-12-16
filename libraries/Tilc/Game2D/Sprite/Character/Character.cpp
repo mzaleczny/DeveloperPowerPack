@@ -202,7 +202,8 @@ void Tilc::Game2D::Sprite::TCharacter::Update(float DeltaTime)
 		{
 			SetState(EEntityState::Jump);
 		}
-		else if (fabs(m_Velocity.x) >= 0.1f || fabs(m_Velocity.y) >= 0.1f)
+		//else if (fabs(m_Velocity.x) >= 0.1f || fabs(m_Velocity.y) >= 0.1f)
+		else if (IsMovingLeft() || IsMovingRight() || IsMovingUp() || IsMovingDown())
 		{
 			SetState(EEntityState::Walk);
 		}
@@ -248,19 +249,19 @@ void Tilc::Game2D::Sprite::TCharacter::Animate()
 		}
 		else
 		{
-			if (m_Velocity.x > 0.0f)
+			if (IsMovingRight())
 			{
 				m_SpriteSheet.SetAnimation("MoveRight", true, true);
 			}
-			else if (m_Velocity.x < 0.0f)
+			else if (IsMovingLeft())
 			{
 				m_SpriteSheet.SetAnimation("MoveLeft", true, true);
 			}
-			else if (m_Velocity.y > 0.0f)
+			else if (IsMovingDown())
 			{
 				m_SpriteSheet.SetAnimation("MoveDown", true, true);
 			}
-			else if (m_Velocity.y < 0.0f)
+			else if (IsMovingUp())
 			{
 				m_SpriteSheet.SetAnimation("MoveUp", true, true);
 			}

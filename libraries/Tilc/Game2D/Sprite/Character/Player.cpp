@@ -75,50 +75,39 @@ void Tilc::Game2D::Sprite::TPlayer::OnEntityCollision(TEntityBase* Collider, boo
 	}
 }
 
+void Tilc::Game2D::Sprite::TPlayer::Update(float DeltaTime)
+{
+	TCharacter::Update(DeltaTime);
+	TEventDetails EventDetails("");
+	InputHandler(&EventDetails);
+}
+
 void Tilc::Game2D::Sprite::TPlayer::InputHandler(TEventDetails* Details)
 {
-	switch (Details->m_KeyCode)
+	if (IsMovingRight())
 	{
-	case SDLK_RIGHT:
-		if (Details->m_KeyDown)
-		{
-			Move(Tilc::Game2D::Sprite::EDirection::Right);
-		}
-		else
-		{
-			if (m_Velocity.x > 0.0f) m_Velocity.x = 0.0f;
-		}
-		break;
-	case SDLK_LEFT:
-		if (Details->m_KeyDown)
-		{
-			Move(Tilc::Game2D::Sprite::EDirection::Left);
-		}
-		else
-		{
-			if (m_Velocity.x < 0.0f) m_Velocity.x = 0.0f;
-		}
-		break;
-	case SDLK_UP:
-		if (Details->m_KeyDown)
-		{
-			Move(Tilc::Game2D::Sprite::EDirection::Top);
-		}
-		else
-		{
-			if (m_Velocity.y < 0.0f) m_Velocity.y = 0.0f;
-		}
-		break;
-	case SDLK_DOWN:
-		if (Details->m_KeyDown)
-		{
-			Move(Tilc::Game2D::Sprite::EDirection::Bottom);
-		}
-		else
-		{
-			if (m_Velocity.y > 0.0f) m_Velocity.y = 0.0f;
-		}
-		break;
+		Move(Tilc::Game2D::Sprite::EDirection::Right);
+	}
+	else if (IsMovingLeft())
+	{
+		Move(Tilc::Game2D::Sprite::EDirection::Left);
+	}
+	else
+	{
+		m_Velocity.x = 0.0f;
+	}
+
+	if (IsMovingUp())
+	{
+		Move(Tilc::Game2D::Sprite::EDirection::Top);
+	}
+	else if (IsMovingDown())
+	{
+		Move(Tilc::Game2D::Sprite::EDirection::Bottom);
+	}
+	else
+	{
+		m_Velocity.y = 0.0f;
 	}
 }
 

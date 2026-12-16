@@ -139,5 +139,11 @@ namespace Tilc::Game2D
         TGame* GameObject = nullptr;
         TWorld2D* World = nullptr;
         TEntityManager* m_EntityManager = nullptr;
+
+        virtual bool IsMoving() { return false; }
+        virtual bool IsMovingLeft() { return false; }
+        virtual bool IsMovingRight() { return false; }
+        virtual bool IsMovingUp() { return false; }
+        virtual bool IsMovingDown() { return false; }
     };
 }
