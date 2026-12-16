@@ -161,6 +161,8 @@ void Tilc::Game2D::TEntityBase::Update(float DeltaTime)
 	float FrictionY = (m_Speed.y * FrictionValue.y) * DeltaTime;
 	//ApplyFriction(FrictionX, FrictionY);
 	Tilc::TVector2D<float> DeltaPos = m_Velocity * DeltaTime;
+
+	// We do movement separately in X and Y directions to allow sliding on the obstacles in requested direction
 	if (fabs(DeltaPos.x) > 0.0f)
 	{
 		Tilc::TVector2D<float> OldPosition = m_Position;
@@ -174,6 +176,8 @@ void Tilc::Game2D::TEntityBase::Update(float DeltaTime)
 			m_Collisions.clear();
 		}
 	}
+
+	// We do movement separately in X and Y directions to allow sliding on the obstacles in requested direction
 	if (fabs(DeltaPos.y) > 0.0f)
 	{
 		Tilc::TVector2D<float> OldPosition = m_Position;
