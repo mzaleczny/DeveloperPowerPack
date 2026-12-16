@@ -65,7 +65,14 @@ namespace Tilc::Graphics::OpenGL
             {
                 m_UniformLocations[m_Pipeline].emplace(uniform.data(), glGetUniformLocation(m_Pipeline, uniform.data()));
             }
-            //SDL_Log("Added for shader %u: %s = %d\n", m_Pipeline, uniform.data(), m_UniformLocations[m_Pipeline][uniform.data()]);
+        }
+
+        void AddUniforms(const std::initializer_list<std::string_view> uniforms)
+        {
+            for (auto& u : uniforms)
+            {
+                AddUniform(u);
+            }
         }
 
         void AddUniform(GLuint Shader, const std::string_view uniform)
@@ -75,6 +82,14 @@ namespace Tilc::Graphics::OpenGL
                 m_UniformLocations[Shader].emplace(uniform.data(), glGetUniformLocation(Shader, uniform.data()));
             }
             //SDL_Log("Added for shader %u: %s = %d\n", Shader, uniform.data(), m_UniformLocations[Shader][uniform.data()]);
+        }
+
+        void AddUniforms(GLuint Shader, const std::initializer_list<std::string_view> uniforms)
+        {
+            for (auto& u : uniforms)
+            {
+                AddUniform(Shader, u);
+            }
         }
 
         // utility uniform functions
