@@ -10,6 +10,14 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Utils/Math.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/Light.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -53,12 +61,22 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "CameraPosition");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Diffuse");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Specular");
+	PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "Material.Shininess");
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "Model");
+	SDL_Log("%d", glGetUniformLocation(PipelineScene->m_VertexShader, "Model"));
+	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "MVP");
+	SDL_Log("%d", glGetUniformLocation(PipelineScene->m_VertexShader, "MVP"));
+
 	PipelineDrawLight = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_cube.fs");
 	if (!PipelineDrawLight)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineDrawLight->AddUniform(PipelineDrawLight->m_VertexShader, "MVP");
 
 	Mesh = new TStaticMesh(PipelineScene);
 	if (!Mesh)
@@ -78,7 +96,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 
 	glm::vec3 LightColor(0.7f);
 	glm::vec3 DiffuseColor = LightColor * glm::vec3(0.5f);
-	glm::vec3 AmbientColor = DiffuseColor * glm::vec3(0.2f);
+	glm::vec3 AmbientColor = DiffuseColor * glm::vec3(0.8f);
 	glm::vec3 SpecularColor = glm::vec3(0.2f);
 	DirectionalLight.SetProperties(AmbientColor, DiffuseColor, SpecularColor, Tilc::TVector3D<float>(-0.2f, -1.0f, -0.3f));
 
@@ -151,8 +169,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	{
 		ModelMatrix[i] = Tilc::TMatrix4<float>(1.0f);
 		ModelMatrix[i] = Tilc::Translate(ModelMatrix[i], CratePosition[i]);
-		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
-		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
 		MVPMatrix[i] = ProjectionMatrix * ViewMatrix * ModelMatrix[i];
 	}
 

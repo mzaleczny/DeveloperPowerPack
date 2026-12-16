@@ -10,6 +10,14 @@
 #include <vector>
 #include <filesystem>
 #include "Tilc/Tilc.h"
+#include "Tilc/Utils/Matrix.h"
+#include "Tilc/Game.h"
+#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Graphics/Mesh.h"
+#include "Tilc/Graphics/Light.h"
+#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Utils/Math.h"
 
 class TStaticMesh : public Tilc::Graphics::TMesh
 {
@@ -109,12 +117,14 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+
 	PipelineDrawLight = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_color_cube.fs");
 	if (!PipelineDrawLight)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
+	PipelineDrawLight->AddUniforms(PipelineDrawLight->m_VertexShader, {"Model", "MVP"});
 
 	Mesh = new TStaticMesh(PipelineScene);
 	if (!Mesh)
@@ -185,7 +195,6 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	static bool FirstRun = 1;
 	if (FirstRun)
 	{
-		FirstRun = 0;
 		glm::vec3 LightColor(1.0f, 1.0f, 0.0f);
 		glm::vec3 DiffuseColor = LightColor * glm::vec3(0.9f);
 		glm::vec3 AmbientColor = DiffuseColor * glm::vec3(0.9f);
@@ -212,8 +221,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	{
 		ModelMatrix[i] = Tilc::TMatrix4<float>(1.0f);
 		ModelMatrix[i] = Tilc::Translate(ModelMatrix[i], CratePosition[i]);
-		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
-		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundZAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
+		ModelMatrix[i] = Tilc::RotateAroundYAxis(ModelMatrix[i], Tilc::GameObject->m_TotalElapsed / 1000000 * 0.001f);
 		MVPMatrix[i] = ProjectionMatrix * ViewMatrix * ModelMatrix[i];
 	}
 
@@ -252,10 +261,17 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 				Number = std::to_string(SpecularNumber++);
 				TextureTypeOffset = 4;
 			}
+			if (FirstRun)
+			{
+				PipelineScene->AddUniform(PipelineScene->m_FragmentShader, "CameraPosition" + Name + Number);
+			}
 			Mesh->m_Pipeline->SetInt(Mesh->m_Pipeline->m_FragmentShader, "Material." + Name + Number, i + TextureTypeOffset);
 		}
+		if (FirstRun)
+		{
+			PipelineScene->AddUniforms(PipelineScene->m_FragmentShader, {"Material.Shininess", "Model", "MVP"});
+		}
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_FragmentShader, "Material.Shininess", 32.0f);
-
 		Mesh->m_Pipeline->SetMat4Array(Mesh->m_Pipeline->m_VertexShader, "Model", ModelMatrix[0].Elems, 10);
 		Mesh->m_Pipeline->SetMat4Array(Mesh->m_Pipeline->m_VertexShader, "MVP", MVPMatrix[0].Elems, 10);
 		// Render Scene
@@ -277,6 +293,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	SDL_GL_SwapWindow(window);
 
 	Tilc::GameObject->LateUpdate();
+	FirstRun = 0;
 	return SDL_APP_CONTINUE;
 }
 
