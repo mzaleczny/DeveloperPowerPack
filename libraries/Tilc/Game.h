@@ -128,7 +128,7 @@ namespace Tilc
 
 		inline TSharedContext* GetContext() { return &m_Context; }
 
-		inline void AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light);
+		void AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light);
 		void DoLighting(Tilc::Graphics::TMesh* Mesh);
 		void ApplyLightingStuffToShaderCode(Tilc::TExtString& Code);
         void InitGuiMode();

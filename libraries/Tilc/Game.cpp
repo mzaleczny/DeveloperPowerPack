@@ -371,7 +371,7 @@ Tilc::EStateType Tilc::TGame::GetCurrentState()
 	return m_Context.m_EventManager->GetCurrentState();
 }
 
-inline void Tilc::TGame::AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light)
+void Tilc::TGame::AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light)
 {
 	m_Context.m_World3D->m_Lights[LightType].push_back(Light);
 }
