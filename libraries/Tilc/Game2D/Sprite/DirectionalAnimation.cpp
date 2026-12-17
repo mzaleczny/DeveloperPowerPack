@@ -58,16 +58,46 @@ void Tilc::Game2D::Sprite::TDirectionalAnimation::CropSprite()
         FrameStep = 0;
     }
 	SDL_FRect SpriteRect = m_SpriteSheet->GetSpriteDestFRect();
-	SDL_FRect Rect = {
-		SpriteRect.w * m_FrameCurrent,
-		SpriteRect.h * (m_FrameRow + FrameStep),
-		SpriteRect.w,
-		SpriteRect.h
-	};
+	SDL_FRect Rect;
+	// Jeśli klatki animacji są w jednym wierszu
+	if (m_FrameRow >= 0)
+	{
+		// to ustawiamy Recta w obrębie tego wiersza
+		Rect = {
+			SpriteRect.w * m_FrameCurrent,
+			SpriteRect.h * (m_FrameRow + FrameStep),
+			SpriteRect.w,
+			SpriteRect.h
+		};
+	}
+	else
+	{
+		// w przeciwnym razie musimy wyliczyć poprawne położenie w SpriteSheecie
+		int Row = m_FrameCurrent / m_SpriteSheet->GetSheetRows();
+		int Col = m_FrameCurrent % m_SpriteSheet->GetSheetRows();
+		Rect = {
+			SpriteRect.w * Row,
+			SpriteRect.h * Col,
+			SpriteRect.w,
+			SpriteRect.h
+		};
+	}
 	m_SpriteSheet->SetSpriteSrcFRect(Rect);
 }
 
 void Tilc::Game2D::Sprite::TDirectionalAnimation::ReadIn(std::stringstream& Stream)
 {
-	Stream >> m_FrameStart >> m_FrameEnd >> m_FrameRow >> m_FrameTime >> m_FrameActionStart >> m_FrameActionEnd;
+	Stream >> m_FrameStart >> m_FrameEnd;
+	std::string FrameRow;
+	Stream >> FrameRow;
+	// Jeśli FrameRow == "*", to mamy rozbite klatki animacji na wiele wierszy
+	if (FrameRow == "*")
+	{
+		m_FrameRow = -1;
+	}
+	else
+	{
+		m_FrameRow = std::stoi(FrameRow);
+	}
+	Stream >> m_FrameTime >> m_FrameActionStart >> m_FrameActionEnd;
 }

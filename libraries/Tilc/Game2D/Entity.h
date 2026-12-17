@@ -21,7 +21,8 @@ namespace Tilc::Game2D
     {
         Base,
         Enemy,
-        Player
+        Player,
+        BaseItem
     };
 
     enum class EEntityState

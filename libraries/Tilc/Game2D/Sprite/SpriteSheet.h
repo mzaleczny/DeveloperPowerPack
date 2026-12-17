@@ -81,6 +81,8 @@ namespace Tilc::Game2D::Sprite
 		{
 			SDL_RenderTexture(Renderer, SpriteSheetTexture, &m_SpriteSrcFRect, DestRect);
 		}
+		inline int GetSheetRows() const { return m_SheetRows; }
+		inline int GetSheetCols() const { return m_SheetCols; }
 	private:
 		std::string m_TextureId;
 		SDL_Rect m_SpriteSrcRect;
@@ -91,6 +93,8 @@ namespace Tilc::Game2D::Sprite
 		// Texture below is handled by resource manager so it is not deleted in this class
 		SDL_Surface* SpriteSheetSurface{};
 		SDL_Texture* SpriteSheetTexture{};
+		int m_SheetRows;
+		int m_SheetCols;
 		EDirection m_Direction;
 		std::string m_AnimType;
 		TAnimations m_Animations;

@@ -3,6 +3,7 @@
 #include "Tilc/Game2D/World/MapLayer.h"
 #include "Tilc/Game2D/Sprite/Character/Player.h"
 #include "Tilc/Game2D/Sprite/Character/Enemy.h"
+#include "Tilc/Game2D/Sprite/Item/BaseItem.h"
 #include "Tilc/Utils/FileUtils.h"
 #include "Tilc/Utils/FileUtils.h"
 #include <sstream>
@@ -12,13 +13,19 @@ Tilc::Game2D::TEntityManager::TEntityManager(unsigned int MaxEntities)
 {
 	if (m_MaxEntities > 0)
 	{
-		if (Tilc::FileExists("EnemyList.list"))
+		if (Tilc::FileExists("data/EnemyList.list"))
 		{
-			LoadEnemyTypes("EnemyList.list");
+			LoadEnemyTypes("data/EnemyList.list");
 			m_EnemiesLoaded = true;
+		}
+		if (Tilc::FileExists("data/ItemList.list"))
+		{
+			LoadItemTypes("data/ItemList.list");
+			m_ItemsLoaded = true;
 		}
 		RegisterEntity<Tilc::Game2D::Sprite::TPlayer>(EEntityType::Player);
 		RegisterEntity<Tilc::Game2D::Sprite::TEnemy>(EEntityType::Enemy);
+		RegisterEntity<Tilc::Game2D::Sprite::TBaseItem>(EEntityType::BaseItem);
 	}
 }
 
@@ -29,6 +36,7 @@ Tilc::Game2D::TEntityManager::~TEntityManager()
 
 int Tilc::Game2D::TEntityManager::Add(const EEntityType Type, const Tilc::TExtString& Name)
 {
+	bool Ready = true;
 	auto Iter = m_EntityFactory.find(Type);
 	if (Iter == m_EntityFactory.end())
 	{
@@ -47,10 +55,34 @@ int Tilc::Game2D::TEntityManager::Add(const EEntityType Type, const Tilc::TExtSt
 		auto Iter = m_EnemyTypes.find(Name);
 		if (Iter != m_EnemyTypes.end())
 		{
-			Tilc::Game2D::Sprite::TEnemy* Enemy = (Tilc::Game2D::Sprite::TEnemy*)Entity;
+			Tilc::Game2D::Sprite::TEnemy* Enemy = dynamic_cast<Tilc::Game2D::Sprite::TEnemy*>(Entity);
 			Enemy->Load(Iter->second);
 		}
+		else
+		{
+			Ready = false;
+		}
 	}
+	else if (Type == EEntityType::BaseItem)
+	{
+		auto Iter = m_EnemyTypes.find(Name);
+		if (Iter != m_EnemyTypes.end())
+		{
+			Tilc::Game2D::Sprite::TBaseItem* Item = dynamic_cast<Tilc::Game2D::Sprite::TBaseItem*>(Entity);
+			Item->Load(Iter->second);
+		}
+		else
+		{
+			Ready = false;
+		}
+	}
+
+	if (!Ready)
+	{
+		m_Entities.erase(Entity->m_Id);
+		delete Entity;
+	}
+
 	++m_IdCounter;
 	return m_IdCounter - 1;
 }
@@ -175,6 +207,29 @@ void Tilc::Game2D::TEntityManager::LoadEnemyTypes(const Tilc::TExtString& FileNa
 			std::string CharFile;
 			KeyStream >> Name >> CharFile;
 			m_EnemyTypes.emplace(Name, CharFile);
+		}
+	}
+}
+
+void Tilc::Game2D::TEntityManager::LoadItemTypes(const Tilc::TExtString& FileName)
+{
+	Tilc::TExtString Line;
+	int LineNumber = 0;
+	Tilc::TCFile File(FileName.c_str());
+	if (File.m_File)
+	{
+		while (File.ReadLine(Line))
+		{
+			++LineNumber;
+			if (Line[0] == '#')
+			{
+				continue;
+			}
+			std::stringstream KeyStream(Line);
+			std::string Name;
+			std::string ItemFile;
+			KeyStream >> Name >> ItemFile;
+			m_EnemyTypes.emplace(Name, ItemFile);
 		}
 	}
 }

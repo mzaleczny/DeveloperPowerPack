@@ -73,6 +73,14 @@ bool Tilc::Game2D::Sprite::TSpriteSheet::LoadSheet(const std::string& FileName, 
 			{
 				KeyStream >> m_SpriteScale.x >> m_SpriteScale.y;
 			}
+			else if (Type == "Rows")
+			{
+				KeyStream >> m_SheetRows;
+			}
+			else if (Type == "Cols")
+			{
+				KeyStream >> m_SheetCols;
+			}
 			else if (Type == "AnimationType")
 			{
 				KeyStream >> m_AnimType;

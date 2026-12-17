@@ -18,6 +18,8 @@ namespace Tilc::Game2D
     using TEntityFactory = std::unordered_map<EEntityType, std::function<TEntityBase*(void)>>;
     // TEnemyTypes: Key Elem is name of Enemy, Value Elem is file path to the file containing Enemy details
     using TEnemyTypes = std::unordered_map<Tilc::TExtString, Tilc::TExtString>;
+    // TItemTypes: Key Elem is name of Item, Value Elem is file path to the file containing Item details
+    using TItemTypes = std::unordered_map<Tilc::TExtString, Tilc::TExtString>;
 
     class TEntityManager
     {
@@ -46,9 +48,11 @@ namespace Tilc::Game2D
         }
         void ProcessRemovals();
         void LoadEnemyTypes(const Tilc::TExtString& FileName);
+        void LoadItemTypes(const Tilc::TExtString& FileName);
         void EntityCollisionCheck();
         TEntityContainer m_Entities;
         TEnemyTypes m_EnemyTypes;
+        TItemTypes m_ItemTypes;
         TEntityFactory m_EntityFactory;
         Tilc::TSharedContext* m_Context = nullptr;
         unsigned int m_IdCounter;
@@ -56,5 +60,6 @@ namespace Tilc::Game2D
         TExtVectorContainer<unsigned int> m_EntitiesToRemove;
         bool m_EnemiesLoaded = false;
         bool m_PlayerLoaded = false;
+        bool m_ItemsLoaded = false;
     };
 }
