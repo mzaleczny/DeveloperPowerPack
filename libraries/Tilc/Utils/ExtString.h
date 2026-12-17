@@ -344,6 +344,8 @@ namespace Tilc
 		return Result;
 	}
 
+	DECLSPEC Tilc::TExtString FormatNumber(uint64_t num, std::string_view InsertStr = " ");
+
 	template <typename CharT>
 	using tstring = std::basic_string<CharT, std::char_traits<CharT>, std::allocator<CharT>>;
 

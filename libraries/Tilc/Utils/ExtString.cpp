@@ -2237,3 +2237,13 @@ DECLSPEC Tilc::TExtString Tilc::EscapeString(Tilc::TExtString Content)
 	Content.StrReplace("\n", "{{[[NL]]}}");
 	return Content;
 }
+
+DECLSPEC Tilc::TExtString Tilc::FormatNumber(uint64_t num, std::string_view InsertStr)
+{
+	Tilc::TExtString s{ std::to_string(num) };
+	for (int l = static_cast<int>(s.length()) - 3; l > 0; l -= 3)
+	{
+		s.insert(l, InsertStr);
+	}
+	return s;
+}
