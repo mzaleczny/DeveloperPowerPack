@@ -10,6 +10,8 @@
 #include "Tilc/Graphics/Camera.h"
 #include "Tilc/Graphics/OpenGL/ShadersCommonCode.h"
 #include <Tilc/Graphics/TextRenderer.h>
+
+#include "Audio/Music.h"
 #include "Tilc/Gui/Font.h"
 #include "Tilc/Gui/Theme.h"
 #include "Tilc/Gui/Cursor.h"
@@ -75,6 +77,12 @@ Tilc::TGame::~TGame()
 {
 	m_Context.m_StateManager.RemoveAllImmediately();
 
+	if (m_Context.m_Music)
+	{
+		m_Context.m_Music->Stop(0);
+		delete m_Context.m_Music;
+		m_Context.m_Music = nullptr;
+	}
 	if (SDL_WasInit(SDL_INIT_AUDIO))
 	{
 		for (const auto& track : m_Context.m_Tracks | std::views::values)
@@ -169,6 +177,11 @@ Tilc::TGame::~TGame()
 		}
 	}
 
+	if (m_Context.m_World2D)
+	{
+		delete m_Context.m_World2D;
+		m_Context.m_World2D = nullptr;
+	}
 	if (m_Context.m_World3D)
 	{
 		delete m_Context.m_World3D;

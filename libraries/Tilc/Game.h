@@ -16,6 +16,10 @@
 namespace Tilc
 {
 	class TWindow;
+	namespace Audio
+	{
+		class TMusic;
+	}
 	namespace Resources
 	{
 		class TTextureManager;
@@ -62,6 +66,7 @@ namespace Tilc
         // karetka - migający wskaźnik w polu tekstowym
         Tilc::Gui::TCaret* m_Caret{};
         Tilc::Gui::TClipboard* m_Clipboard{};
+        Tilc::Audio::TMusic* m_Music{};
         std::unordered_map<TExtString, Tilc::Gui::TFont*> m_Fonts;
         MIX_Mixer* m_MixMixer{};
 		std::unordered_map<Tilc::TExtString, std::pair<MIX_Audio*, MIX_Track*>> m_Tracks{};

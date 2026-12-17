@@ -9,6 +9,8 @@
 #include "Tilc/Game2D/EntityManager.h"
 #include "Tilc/Game2D/Sprite/Character/Player.h"
 #include "Tilc/Game2D/Sprite/Character/Enemy.h"
+#include "Tilc/Game.h"
+#include "Tilc/Audio/Music.h"
 #include "SDL3_image/SDL_image.h"
 #include <iostream>
 #include <string>
@@ -341,6 +343,21 @@ void Tilc::Game2D::TWorld2D::LoadLevel(int TileSetIndex, const std::string& File
 				if (CurrentLayer->m_DefaultTile)
 				{
 					KeyStream >> CurrentLayer->m_DefaultTile->m_Friction.x >> CurrentLayer->m_DefaultTile->m_Friction.y;
+				}
+			}
+			else if (Type == "BACKGROUND_MUSIC")
+			{
+				if (Tilc::GameObject->GetContext()->m_Music)
+				{
+					Tilc::GameObject->GetContext()->m_Music->Stop(0);
+					delete Tilc::GameObject->GetContext()->m_Music;
+				}
+				Tilc::TExtString m_BackgroundMusic;
+				KeyStream >> m_BackgroundMusic;
+				Tilc::GameObject->GetContext()->m_Music = new Tilc::Audio::TMusic(Tilc::GameObject->GetContext()->m_MixMixer, m_BackgroundMusic.c_str(), true);
+				if (Tilc::GameObject->GetContext()->m_Music)
+				{
+					Tilc::GameObject->GetContext()->m_Music->Play(60.0f, -1);
 				}
 			}
 			else if (Type == "NEXTMAP")
