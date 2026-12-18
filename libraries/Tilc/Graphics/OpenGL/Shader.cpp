@@ -197,18 +197,22 @@ void Tilc::Graphics::OpenGL::TPipeline::Destroy()
     if (m_FragmentShader)
     {
         glDeleteProgram(m_FragmentShader);
+        m_FragmentShader = 0;
     }
     if (m_GeometryShader)
     {
         glDeleteProgram(m_GeometryShader);
+        m_GeometryShader = 0;
     }
     if (m_VertexShader)
     {
         glDeleteProgram(m_VertexShader);
+        m_VertexShader = 0;
     }
     if (m_ComputeShader)
     {
         glDeleteProgram(m_ComputeShader);
+        m_ComputeShader = 0;
     }
 #endif
 }
