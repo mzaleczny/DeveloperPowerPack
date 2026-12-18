@@ -380,9 +380,9 @@ namespace Tilc
     DECLSPEC TMatrix4<float> LookAtLH(const TVector3D<float>& Eye, const TVector3D<float>& Center, const TVector3D<float>& Up);
     DECLSPEC TMatrix4<float> LookAt(const TVector3D<float>& Eye, const TVector3D<float>& Center, const TVector3D<float>& Up);
 
-    DECLSPEC TMatrix4<float> Ortho(unsigned char force_depth_zero_to_one, float left, float right, float bottom, float top, float near, float far);
-    DECLSPEC TMatrix4<float> Frustum(float left, float right, float bottom, float top, float near, float far);
+    DECLSPEC TMatrix4<float> Ortho(unsigned char force_depth_zero_to_one, float left, float right, float bottom, float top, float near = 0.1f, float far = 100.0f);
+    DECLSPEC TMatrix4<float> Frustum(float left, float right, float bottom, float top, float near = 0.1f, float far = 100.0f);
     // fovy - in degrees
-    DECLSPEC TMatrix4<float> Perspective(float fovy, float aspect, float near, float far);
+    DECLSPEC TMatrix4<float> Perspective(float fovy, float aspect, float near = 0.1f, float far = 100.0f);
 
 }
