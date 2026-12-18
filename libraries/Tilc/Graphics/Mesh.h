@@ -43,6 +43,41 @@ namespace Tilc::Graphics
 	int DECLSPEC LoadMeshesFromFile(const std::string& ModelFileName, std::vector<TMesh*>& Meshes, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false);
 
 
+	struct DECLSPEC TVertexDataElem
+	{
+		GLfloat m_DataElement;
+	};
+	struct DECLSPEC TVertexPos
+	{
+		std::array<GLfloat, 3> m_Position;
+	};
+	struct DECLSPEC TVertexPosColor
+	{
+		std::array<GLfloat, 3> m_Position;
+		std::array<GLfloat, 3> m_Color;
+	};
+
+	template <typename T>
+	class DECLSPEC TVertexData : public std::vector<T>
+	{
+	public:
+		TVertexData() = default;
+		TVertexData(int VertexCount)
+		{
+			ResizeForElems(VertexCount);
+		}
+		template <typename VertexType>
+		VertexType& VertexAt(size_t Index)
+		{
+			auto* Data = reinterpret_cast<VertexType*>(reinterpret_cast<char*>(this->data()) + Index * sizeof(VertexType));
+			return *Data;
+		}
+		template <typename VertexType>
+		void ResizeForElems(int VertexCount)
+		{
+			this->resize(VertexCount * sizeof(VertexType) / sizeof(T));
+		}
+	};
 
 	class DECLSPEC TMesh
 	{
@@ -58,8 +93,8 @@ namespace Tilc::Graphics
 		GLuint m_EBO = 0;
 		int m_VertexCount = 0;
 		int m_StrideElemsCount = 0;
-		std::vector<GLfloat> m_VertexData;
-		std::vector<Tilc::float16> m_VertexData16;
+		TVertexData<GLfloat> m_VertexData;
+		TVertexData<Tilc::float16> m_VertexData16;
 		std::vector<GLuint> m_IndexData;
 		std::vector<GLubyte> m_IndexData8;
 		std::vector<FVertexComponent> m_VertexComponents;
