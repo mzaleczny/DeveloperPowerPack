@@ -192,10 +192,11 @@ SDL_AppResult Tilc::TWindow::Create(int Flags, bool WithGLContext, bool IsPopup,
 	SDL_WindowFlags WindowFlags = 0;
 	if (WithGLContext)
 	{
-		// Request an OpenGL 4.5 context (should be core)
+		// Request an OpenGL 4.6 context (should be core)
 		SDL_GL_SetAttribute(SDL_GL_ACCELERATED_VISUAL, 1);
 		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 4);
-		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 5);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 6);
+		SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 		// Also request a depth buffer
 		SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 		SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
@@ -221,11 +222,44 @@ SDL_AppResult Tilc::TWindow::Create(int Flags, bool WithGLContext, bool IsPopup,
 		SDL_SetHint(SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT, "#canvas");
 		//SDL_Log("SDL_HINT_EMSCRIPTEN_KEYBOARD_ELEMENT: #canvas");
 #endif
-		//SDL_Log("Create Standard Window with Renderer: %s, %d, %d, %llu", m_WindowTitle.c_str(), m_WindowWidth, m_WindowHeight, WindowFlags);
-		if (!SDL_CreateWindowAndRenderer(m_WindowTitle.c_str(), m_WindowWidth, m_WindowHeight, WindowFlags, &m_Window, &m_Renderer))
+
+		if (!WithGLContext)
 		{
-			SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
-			return SDL_APP_FAILURE;
+			//SDL_Log("Create Standard Window with Renderer: %s, %d, %d, %llu", m_WindowTitle.c_str(), m_WindowWidth, m_WindowHeight, WindowFlags);
+			if (!SDL_CreateWindowAndRenderer(m_WindowTitle.c_str(), m_WindowWidth, m_WindowHeight, WindowFlags, &m_Window, &m_Renderer))
+			{
+				SDL_Log("Couldn't create window/renderer: %s", SDL_GetError());
+				return SDL_APP_FAILURE;
+			}
+		}
+		else
+		{
+			m_Window = SDL_CreateWindow(
+				m_WindowTitle.c_str(),
+				m_WindowWidth,
+				m_WindowHeight,
+				WindowFlags
+			);
+			if (!m_Window)
+			{
+				SDL_Log("Couldn't create window: %s", SDL_GetError());
+				return SDL_APP_FAILURE;
+			}
+			m_Renderer = nullptr;
+			gContext = SDL_GL_CreateContext(m_Window);
+			if (!gContext)
+			{
+				SDL_Log("OpenGL context could not be created! SDL Error: %s", SDL_GetError());
+				return SDL_APP_FAILURE;
+			}
+			else
+			{
+				int major = 0, minor = 0, profile = 0;
+				SDL_GL_GetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, &major);
+				SDL_GL_GetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, &minor);
+				SDL_GL_GetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, &profile);
+				SDL_Log("major: %d, minor: %d, profile: %d\n", major, minor, profile);
+			}
 		}
 		m_IsTooltip = false;
 		//SDL_Log("Window: %p,  Renderer: %p,  TopmostWindow: %p", m_Window, m_Renderer, m_TopmostWindow);
@@ -259,15 +293,6 @@ SDL_AppResult Tilc::TWindow::Create(int Flags, bool WithGLContext, bool IsPopup,
 		Tilc::GameObject->GetContext()->m_Theme->LoadTextureMapForWindowRenderer(this);
 	}
 
-    if (WithGLContext)
-	{
-		gContext = SDL_GL_CreateContext(m_Window);
-		if (!gContext)
-		{
-			SDL_Log("OpenGL context could not be created! SDL Error: %s\n", SDL_GetError());
-			return SDL_APP_FAILURE;
-		}
-	}
 	if (m_IsFullScreen)
 	{
 		//SDL_Log("FullScreen: On");
