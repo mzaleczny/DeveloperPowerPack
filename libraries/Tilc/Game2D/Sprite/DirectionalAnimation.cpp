@@ -25,7 +25,6 @@ void Tilc::Game2D::Sprite::TDirectionalAnimation::FrameStep()
 			return;
 		}
 		m_FrameCurrent = m_FrameEnd;
-		SDL_Log("Pause");
 		Pause();
 	}
 }
