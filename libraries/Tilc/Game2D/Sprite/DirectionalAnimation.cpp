@@ -1,5 +1,7 @@
 #include <SDL3/SDL.h>
 #include "Tilc/Game2D/Sprite/DirectionalAnimation.h"
+
+#include "Tilc/Globals.h"
 #include "Tilc/Game2D/Sprite/SpriteSheet.h"
 
 void Tilc::Game2D::Sprite::TDirectionalAnimation::FrameStep()
@@ -23,6 +25,7 @@ void Tilc::Game2D::Sprite::TDirectionalAnimation::FrameStep()
 			return;
 		}
 		m_FrameCurrent = m_FrameEnd;
+		SDL_Log("Pause");
 		Pause();
 	}
 }
@@ -73,11 +76,11 @@ void Tilc::Game2D::Sprite::TDirectionalAnimation::CropSprite()
 	else
 	{
 		// w przeciwnym razie musimy wyliczyć poprawne położenie w SpriteSheecie
-		int Row = m_FrameCurrent / m_SpriteSheet->GetSheetRows();
-		int Col = m_FrameCurrent % m_SpriteSheet->GetSheetRows();
+		int Col = m_FrameCurrent % m_SpriteSheet->GetSheetCols();
+		int Row = m_FrameCurrent / m_SpriteSheet->GetSheetCols();
 		Rect = {
-			SpriteRect.w * Row,
-			SpriteRect.h * Col,
+			SpriteRect.w * Col,
+			SpriteRect.h * Row,
 			SpriteRect.w,
 			SpriteRect.h
 		};

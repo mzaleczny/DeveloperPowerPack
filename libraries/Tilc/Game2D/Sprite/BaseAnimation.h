@@ -72,6 +72,7 @@ namespace Tilc::Game2D::Sprite
 			Animation.ReadIn(Stream);
 			return Stream;
 		}
+		bool IsAtEnd() const { return m_FrameCurrent == m_FrameEnd; }
 	protected:
 		virtual void FrameStep() = 0;
 		virtual void CropSprite() = 0;

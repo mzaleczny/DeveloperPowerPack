@@ -65,11 +65,12 @@ int Tilc::Game2D::TEntityManager::Add(const EEntityType Type, const Tilc::TExtSt
 	}
 	else if (Type == EEntityType::BaseItem)
 	{
-		auto Iter = m_EnemyTypes.find(Name);
-		if (Iter != m_EnemyTypes.end())
+		auto Iter = m_ItemTypes.find(Name);
+		if (Iter != m_ItemTypes.end())
 		{
 			Tilc::Game2D::Sprite::TBaseItem* Item = dynamic_cast<Tilc::Game2D::Sprite::TBaseItem*>(Entity);
 			Item->Load(Iter->second);
+			Item->Animate();
 		}
 		else
 		{
@@ -229,7 +230,7 @@ void Tilc::Game2D::TEntityManager::LoadItemTypes(const Tilc::TExtString& FileNam
 			std::string Name;
 			std::string ItemFile;
 			KeyStream >> Name >> ItemFile;
-			m_EnemyTypes.emplace(Name, ItemFile);
+			m_ItemTypes.emplace(Name, ItemFile);
 		}
 	}
 }

@@ -36,9 +36,9 @@ void Tilc::Game2D::Sprite::TBaseItem::GetDamage(const int Damage)
 
 void Tilc::Game2D::Sprite::TBaseItem::Load(const Tilc::TExtString& FileName)
 {
+	Tilc::TCFile File((Tilc::WorkingDirectory + "/data/" + FileName).c_str());
 	Tilc::TExtString Line;
 	int LineNumber = 0;
-	Tilc::TCFile File(FileName.c_str());
 	if (File.m_File)
 	{
 		while (File.ReadLine(Line))
@@ -93,14 +93,15 @@ void Tilc::Game2D::Sprite::TBaseItem::Update(float DeltaTime)
 {
 	TEntityBase::Update(DeltaTime);
 
+	if (!m_SpriteSheet.GetCurrentAnimation()->IsPlaying() && m_SpriteSheet.GetCurrentAnimation()->IsAtEnd())
+	{
+		SetState(EEntityState::Die);
+	}
+
 	if (m_State == EEntityState::Die)
 	{
-		if (!m_SpriteSheet.GetCurrentAnimation()->IsPlaying())
-		{
-			m_EntityManager->Remove(m_Id);
-		}
+		m_EntityManager->Remove(m_Id);
 	}
-	Animate();
 	m_SpriteSheet.Update(DeltaTime);
 }
 
