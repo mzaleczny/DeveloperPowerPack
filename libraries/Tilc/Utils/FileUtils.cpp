@@ -144,7 +144,7 @@ char* Tilc::TCFile::ReadLine(Tilc::TExtString& Line)
         {
             Line += buf;
             char LastCh = Line[Line.length() - 1];
-            if (LastCh == '\n' || LastCh == '\r')
+            if (LastCh == '\n' || LastCh == '\r' || feof(m_File))
             {
                 break;
             }
