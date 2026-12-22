@@ -27,6 +27,7 @@ namespace Tilc::Game2D
         TEntityManager(unsigned int MaxEntities);
         ~TEntityManager();
         int Add(const EEntityType Type, const Tilc::TExtString& Name = "");
+        int Add(const EEntityType Type, TEntityBase* Entity, const Tilc::TExtString& Name = "");
         TEntityBase* Find(unsigned int Id);
         TEntityBase* Find(const Tilc::TExtString& Name);
         void Remove(unsigned int Id);

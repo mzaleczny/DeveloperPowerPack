@@ -88,6 +88,21 @@ int Tilc::Game2D::TEntityManager::Add(const EEntityType Type, const Tilc::TExtSt
 	return m_IdCounter - 1;
 }
 
+int Tilc::Game2D::TEntityManager::Add(const EEntityType Type, TEntityBase* Entity, const Tilc::TExtString& Name)
+{
+	bool Ready = true;
+
+	Entity->m_Id = m_IdCounter;
+	if (Name != "")
+	{
+		Entity->m_Name = Name;
+	}
+	m_Entities.emplace(m_IdCounter, Entity);
+
+	++m_IdCounter;
+	return m_IdCounter - 1;
+}
+
 Tilc::Game2D::TEntityBase* Tilc::Game2D::TEntityManager::Find(unsigned int Id)
 {
 	auto Iter = m_Entities.find(Id);
