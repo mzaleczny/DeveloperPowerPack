@@ -38,6 +38,7 @@ namespace Tilc::Game2D
         unsigned int GetMaxEntities() const { return m_MaxEntities; }
         unsigned int AreEnemiesLoaded() const { return m_EnemiesLoaded; }
         unsigned int IsPlayerLoaded() const { return m_PlayerLoaded; }
+        unsigned int GetNextId() const { return m_IdCounter; }
     private:
         template<class T>
         void RegisterEntity(const EEntityType Type)
