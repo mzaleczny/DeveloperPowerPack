@@ -245,4 +245,19 @@ namespace Tilc
         }
     }
 
+    // Swap map node values by key values
+    template<typename M, typename K>
+    bool MapNodeSwap(M& map, K key1, K key2)
+    {
+        auto node1{ map.extract(key1) };
+        auto node2{ map.extract(key2) };
+        if(node1.empty() || node2.empty())
+        {
+            return false;
+        }
+        swap(node1.key(), node2.key());
+        map.insert(std::move(node1));
+        map.insert(std::move(node2));
+        return true;
+    }
 }
