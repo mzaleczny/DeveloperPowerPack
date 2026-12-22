@@ -371,7 +371,7 @@ void Tilc::Game2D::TWorld2D::LoadLevel(int TileSetIndex, const std::string& File
 					continue;
 				}
 				// Set up the player position here.
-				m_PlayerId = EntityManager->Add(EEntityType::Player);
+				m_PlayerId = EntityManager->Add(EEntityType::Player, "Player");
 				if (m_PlayerId < 0)
 				{
 					continue;
