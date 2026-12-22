@@ -46,12 +46,12 @@ namespace Tilc::Game2D
 		inline TTileID GetTileId(int x, int y, int LayerIndex = 0) const
 		{
 			if (x < 0 || x >= m_MapWidth || y < 0 || y >= m_MapHeight || LayerIndex < 0 || LayerIndex >= m_Layers.size()) return -1;
-			return m_Layers[LayerIndex]->m_TileMap[y * m_MapHeight + x]->m_Properties->m_Id;
+			return m_Layers[LayerIndex]->m_TileMap[y * m_MapWidth + x]->m_Properties->m_Id;
 		}
 		inline TTile* GetTile(int x, int y, int LayerIndex = 0) const
 		{
 			if (x < 0 || x >= m_MapWidth || y < 0 || y >= m_MapHeight || LayerIndex < 0 || LayerIndex >= m_Layers.size()) return nullptr;
-			return m_Layers[LayerIndex]->m_TileMap[y * m_MapHeight + x];
+			return m_Layers[LayerIndex]->m_TileMap[y * m_MapWidth + x];
 		}
 		int FindTileIndex(int TileSetIndex, TTileID TileId);
 		void SetTile(int x, int y, TTileID TileId, int TileSetIndex = 0, int LayerIndex = 0);
