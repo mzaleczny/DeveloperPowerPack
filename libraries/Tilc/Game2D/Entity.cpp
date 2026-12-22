@@ -29,6 +29,10 @@ void Tilc::Game2D::TEntityBase::SetState(EEntityState State)
 		return;
 	}
 	m_State = State;
+	if (m_State == EEntityState::Die && OnDie)
+	{
+		OnDie(this);
+	}
 }
 
 void Tilc::Game2D::TEntityBase::Move(float dx, float dy)

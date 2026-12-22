@@ -4,6 +4,7 @@
 #include "Tilc/Utils/VectorContainer.h"
 #include "SDL3/SDL.h"
 #include <string>
+#include <functional>
 
 namespace Tilc
 {
@@ -140,6 +141,7 @@ namespace Tilc::Game2D
         TGame* GameObject = nullptr;
         TWorld2D* World = nullptr;
         TEntityManager* m_EntityManager = nullptr;
+        std::function<void(TEntityBase* Self)> OnDie;
 
         virtual bool IsMoving() { return false; }
         virtual bool IsMovingLeft() { return false; }
