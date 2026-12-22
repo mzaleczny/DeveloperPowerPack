@@ -256,7 +256,7 @@ void Tilc::TGame::LoadFontsFromConfig(Tilc::TExtString FontResource)
 
 void Tilc::TGame::Update()
 {
-	static Uint64 LastFrameCounter{};
+	static Uint64 LastFrameCounter {SDL_GetTicksNS()};
 	const Uint64 Now = SDL_GetTicksNS();
 	m_LastFrameDeltaTime = static_cast<float>(Now - LastFrameCounter) / 1'000'000'000.0f;
 	m_TotalElapsed += Now - LastFrameCounter;
