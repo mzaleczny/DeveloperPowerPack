@@ -67,6 +67,22 @@ void Tilc::Game2D::TWorld2D::Render(SDL_Renderer* Renderer)
 	}
 }
 
+Tilc::Game2D::TTile* Tilc::Game2D::TWorld2D::GetFirstTile(TTileID TileIdToGet, int LayerIndex) const
+{
+	for (int y = 0; y < m_MapHeight; ++y)
+	{
+		int row = y * m_MapWidth;
+		for (int x = 0; x < m_MapWidth; ++x)
+		{
+			if (m_Layers[LayerIndex]->m_TileMap[row + x]->m_Properties->m_Id == TileIdToGet)
+			{
+				return m_Layers[LayerIndex]->m_TileMap[row + x];
+			}
+		}
+	}
+	return nullptr;
+}
+
 int Tilc::Game2D::TWorld2D::FindTileIndex(int TileSetIndex, TTileID TileId)
 {
 	int FoundTile = -1;
@@ -89,7 +105,7 @@ int Tilc::Game2D::TWorld2D::FindTileIndex(int TileSetIndex, TTileID TileId)
 void Tilc::Game2D::TWorld2D::SetTile(int x, int y, TTileID TileId, int TileSetIndex, int LayerIndex)
 {
 	int FoundTile = FindTileIndex(TileSetIndex, TileId);
-	TTile* Tile = m_Layers[LayerIndex]->m_TileMap[y * m_MapHeight + x];
+	TTile* Tile = m_Layers[LayerIndex]->m_TileMap[y * m_MapWidth + x];
 	if (Tile && FoundTile >= 0)
 	{
 		// Bind properties of a tile from a set.

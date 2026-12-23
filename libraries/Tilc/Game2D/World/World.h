@@ -53,6 +53,7 @@ namespace Tilc::Game2D
 			if (x < 0 || x >= m_MapWidth || y < 0 || y >= m_MapHeight || LayerIndex < 0 || LayerIndex >= m_Layers.size()) return nullptr;
 			return m_Layers[LayerIndex]->m_TileMap[y * m_MapWidth + x];
 		}
+		TTile* GetFirstTile(TTileID TileIdToGet, int LayerIndex = 0) const;
 		int FindTileIndex(int TileSetIndex, TTileID TileId);
 		void SetTile(int x, int y, TTileID TileId, int TileSetIndex = 0, int LayerIndex = 0);
 		// Losuje jednego z tili id znajdujących się w liście TileIdList
