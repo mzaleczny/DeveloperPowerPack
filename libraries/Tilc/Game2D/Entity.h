@@ -141,6 +141,8 @@ namespace Tilc::Game2D
         TGame* GameObject = nullptr;
         TWorld2D* World = nullptr;
         TEntityManager* m_EntityManager = nullptr;
+
+        // Events
         std::function<void(TEntityBase* Self)> OnDie;
 
         virtual bool IsMoving() { return false; }
