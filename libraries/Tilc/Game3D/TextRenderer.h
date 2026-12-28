@@ -2,7 +2,7 @@
 
 #include "Tilc/DllGlobals.h"
 #include <Tilc/Utils/ExtString.h>
-#include <Tilc/Graphics/Mesh.h>
+#include <Tilc/Game3D/Mesh.h>
 #include "Tilc/Utils/Matrix.h"
 #include <unordered_map>
 #include <SDL3/SDL.h>
@@ -12,7 +12,7 @@ namespace Tilc::Gui
     class TFont;
 }
 
-namespace Tilc::Graphics
+namespace Tilc::Game3D
 {
     const constexpr int TextTextureWidth = 2048;
     const constexpr int TextTextureHeight = 2048;
@@ -39,7 +39,7 @@ namespace Tilc::Graphics
 	{
 	public:
         TTextRenderer(const Tilc::TExtString& TextureResourceName = "TextTexture", int SurfaceWidth = TextTextureWidth, int SurfaceHeight = TextTextureHeight);
-        TTextRenderer(Tilc::Graphics::OpenGL::TPipeline* Pipeline, const Tilc::TExtString& TextureResourceName = "TextTexture", int SurfaceWidth = TextTextureWidth, int SurfaceHeight = TextTextureHeight);
+        TTextRenderer(Tilc::Game3D::OpenGL::TPipeline* Pipeline, const Tilc::TExtString& TextureResourceName = "TextTexture", int SurfaceWidth = TextTextureWidth, int SurfaceHeight = TextTextureHeight);
         virtual ~TTextRenderer();
 
         virtual void Render(GLenum DrawType, bool UseEBO = true, int InstancesCount = 0) override;

@@ -1,6 +1,6 @@
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 #include "assimp/Importer.hpp"
 #include "assimp/scene.h"
 #include "assimp/postprocess.h"
@@ -10,17 +10,17 @@
 #include "Tilc/Utils/FileUtils.h"
 #include "TextRenderer.h"
 
-Tilc::Graphics::TMesh::TMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
+Tilc::Game3D::TMesh::TMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: m_Pipeline(Pipeline)
 {
 }
 
-Tilc::Graphics::TMesh::~TMesh()
+Tilc::Game3D::TMesh::~TMesh()
 {
 	DeleteVAOAndBuffers();
 }
 
-void Tilc::Graphics::TMesh::Render(GLenum DrawType, bool UseEBO, int InstancesCount)
+void Tilc::Game3D::TMesh::Render(GLenum DrawType, bool UseEBO, int InstancesCount)
 {
     // Jesli trzeba to przed wyrenderowaniem wywolujemy funkcje UpdateVertexArraysAndVAO(), ktora odpowiada za utworzenie wektorow vertexow
     // i buforow opengl. Jest to wykorzystywane przez klasy pochodne od TMesh, ktore oferuja dynamiczne wyliczanie obiektow na teksturze jak np.
@@ -102,7 +102,7 @@ void Tilc::Graphics::TMesh::Render(GLenum DrawType, bool UseEBO, int InstancesCo
 	}
 }
 
-void Tilc::Graphics::TMesh::DeleteVAOAndBuffers()
+void Tilc::Game3D::TMesh::DeleteVAOAndBuffers()
 {
 	if (m_ExtraBuffers.size() > 0)
 	{
@@ -122,7 +122,7 @@ void Tilc::Graphics::TMesh::DeleteVAOAndBuffers()
 	}
 }
 
-void Tilc::Graphics::TMesh::LoadUnitPlaneData16()
+void Tilc::Game3D::TMesh::LoadUnitPlaneData16()
 {
 	constexpr const uint16_t Padding = 0.0f;
 	// Because buffer data must be aligned to offset of size = 4, then after data for each element type we adding padding to ensure then next element data
@@ -153,7 +153,7 @@ void Tilc::Graphics::TMesh::LoadUnitPlaneData16()
 	});
 }
 
-void Tilc::Graphics::TMesh::LoadUnitPlaneData()
+void Tilc::Game3D::TMesh::LoadUnitPlaneData()
 {
     constexpr const uint16_t Padding = 0.0f;
     // Because buffer data must be aligned to offset of size = 4, then after data for each element type we adding padding to ensure then next element data
@@ -178,7 +178,7 @@ void Tilc::Graphics::TMesh::LoadUnitPlaneData()
     });
 }
 
-void Tilc::Graphics::TMesh::LoadUnitCubeData16()
+void Tilc::Game3D::TMesh::LoadUnitCubeData16()
 {
 	constexpr const uint16_t Padding = 0.0f;
 	// Because buffer data must be aligned to offset of size = 4, then after data for each element type we adding padding to ensure then next element data
@@ -255,7 +255,7 @@ void Tilc::Graphics::TMesh::LoadUnitCubeData16()
 	});
 }
 
-void Tilc::Graphics::TMesh::LoadUnitCubeData()
+void Tilc::Game3D::TMesh::LoadUnitCubeData()
 {
 	// DATA: Position, Color, TexCoords, Normal
 	m_VertexData.assign({
@@ -322,7 +322,7 @@ void Tilc::Graphics::TMesh::LoadUnitCubeData()
 	});
 }
 
-GLuint Tilc::Graphics::TMesh::AddExtraBuffer()
+GLuint Tilc::Game3D::TMesh::AddExtraBuffer()
 {
 	GLuint buf;
 #if FORCE_OPENGL_ES == 1
@@ -334,7 +334,7 @@ GLuint Tilc::Graphics::TMesh::AddExtraBuffer()
 	return buf;
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape(const std::initializer_list<float>& TexturedShapeData, const std::initializer_list<int>& TexturedShapeIndexData, int StartVertexIndex)
+void Tilc::Game3D::TMesh::PushTexturedShape(const std::initializer_list<float>& TexturedShapeData, const std::initializer_list<int>& TexturedShapeIndexData, int StartVertexIndex)
 {
     for (float Elem : TexturedShapeData)
     {
@@ -346,7 +346,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape(const std::initializer_list<float>
     }
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape16(const std::initializer_list<float>& TexturedShapeData, const std::initializer_list<int8_t>& TexturedShapeIndexData, int StartVertexIndex)
+void Tilc::Game3D::TMesh::PushTexturedShape16(const std::initializer_list<float>& TexturedShapeData, const std::initializer_list<int8_t>& TexturedShapeIndexData, int StartVertexIndex)
 {
     for (float Elem : TexturedShapeData)
     {
@@ -359,7 +359,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape16(const std::initializer_list<floa
     }
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap, const std::initializer_list<int>& TexturedShapeIndexData)
+void Tilc::Game3D::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap, const std::initializer_list<int>& TexturedShapeIndexData)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -371,7 +371,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeY
     }, TexturedShapeIndexData, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap)
+void Tilc::Game3D::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -387,7 +387,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeY
         }, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, int ImageIndexWithinTextureMap)
+void Tilc::Game3D::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, int ImageIndexWithinTextureMap)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -406,7 +406,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape(float ShapeXonScreen, float ShapeY
         }, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap, const std::initializer_list<int8_t>& TexturedShapeIndexData)
+void Tilc::Game3D::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap, const std::initializer_list<int8_t>& TexturedShapeIndexData)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData16.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -418,7 +418,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float Shap
         }, TexturedShapeIndexData, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap)
+void Tilc::Game3D::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, float HeightOnScreen, int ImageIndexWithinTextureMap)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData16.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -434,7 +434,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float Shap
         }, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, int ImageIndexWithinTextureMap)
+void Tilc::Game3D::TMesh::PushTexturedShape16(float ShapeXonScreen, float ShapeYonScreen, float WidthOnScreen, int ImageIndexWithinTextureMap)
 {
     int StartVertexIndex = static_cast<int>(m_VertexData16.size()) / 4;
     SDL_Rect r = m_ImagesWithinTextureMapDescriptions[ImageIndexWithinTextureMap];
@@ -453,7 +453,7 @@ void Tilc::Graphics::TMesh::PushTexturedShape16(float ShapeXonScreen, float Shap
         }, StartVertexIndex);
 }
 
-void Tilc::Graphics::TMesh::ReadTextureMapInfoFromFile(const Tilc::TExtString& FilePath)
+void Tilc::Game3D::TMesh::ReadTextureMapInfoFromFile(const Tilc::TExtString& FilePath)
 {
     std::vector<Tilc::TExtString> DataFileLines;
     Tilc::TFile DataFile(FilePath.c_str());
@@ -485,7 +485,7 @@ void Tilc::Graphics::TMesh::ReadTextureMapInfoFromFile(const Tilc::TExtString& F
     }
 }
 
-void Tilc::Graphics::TMesh::PrintVertexBuffer()
+void Tilc::Game3D::TMesh::PrintVertexBuffer()
 {
     for (int i = 0; i < m_VertexData.size(); ++i)
     {
@@ -494,7 +494,7 @@ void Tilc::Graphics::TMesh::PrintVertexBuffer()
     }
 }
 
-void Tilc::Graphics::TMesh::PrintVertexBuffer16()
+void Tilc::Game3D::TMesh::PrintVertexBuffer16()
 {
     for (int i = 0; i < m_VertexData16.size(); ++i)
     {
@@ -503,15 +503,15 @@ void Tilc::Graphics::TMesh::PrintVertexBuffer16()
     }
 }
 
-void Tilc::Graphics::TMesh::SetStandard2DRenderConfig(const Tilc::TExtString& TextureMapInfoFilePath, const Tilc::TExtString& ResTextureId)
+void Tilc::Game3D::TMesh::SetStandard2DRenderConfig(const Tilc::TExtString& TextureMapInfoFilePath, const Tilc::TExtString& ResTextureId)
 {
     if (TextureMapInfoFilePath != "")
     {
         ReadTextureMapInfoFromFile(TextureMapInfoFilePath);
     }
     m_VertexComponents.clear();
-    m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 2, glGetAttribLocation(m_Pipeline->m_VertexShader, "VertexPos"), 0 });
-    m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(m_Pipeline->m_VertexShader, "VertexTexCoord"), 2 });
+    m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 2, glGetAttribLocation(m_Pipeline->m_VertexShader, "VertexPos"), 0 });
+    m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(m_Pipeline->m_VertexShader, "VertexTexCoord"), 2 });
     SetStrideElemsCount(4);
 
     // jesli byly ustawione jakies tekstury, to je zwalniamy, zeby nie zwiekszac referencji
@@ -522,16 +522,16 @@ void Tilc::Graphics::TMesh::SetStandard2DRenderConfig(const Tilc::TExtString& Te
 
     if (ResTextureId != "")
     {
-        if (Tilc::GameObject->GetContext()->m_TextureManager->RequireResource(ResTextureId))
+        if (Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource(ResTextureId))
         {
-            m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager->GetResource(ResTextureId)->AsGLTexture() });
+            m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource(ResTextureId)->AsGLTexture() });
         }
     }
     m_UseAlpha = true;
     m_Alpha = 1.0f;
 }
 
-int Tilc::Graphics::TMesh::GetIndexOfVertexComponent(EVertexComponent SearchType)
+int Tilc::Game3D::TMesh::GetIndexOfVertexComponent(EVertexComponent SearchType)
 {
 	for (int i = 0; i < m_VertexComponents.size(); ++i)
 	{
@@ -543,7 +543,7 @@ int Tilc::Graphics::TMesh::GetIndexOfVertexComponent(EVertexComponent SearchType
 	return -1;
 }
 
-int Tilc::Graphics::TMesh::GetLocationOfVertexComponent(EVertexComponent SearchType)
+int Tilc::Game3D::TMesh::GetLocationOfVertexComponent(EVertexComponent SearchType)
 {
 	for (int i = 0; i < m_VertexComponents.size(); ++i)
 	{
@@ -555,7 +555,7 @@ int Tilc::Graphics::TMesh::GetLocationOfVertexComponent(EVertexComponent SearchT
 	return -1;
 }
 
-int Tilc::Graphics::TMesh::GetStrideElemsCount()
+int Tilc::Game3D::TMesh::GetStrideElemsCount()
 {
 	/*
 	int Count = 0;
@@ -571,36 +571,36 @@ int Tilc::Graphics::TMesh::GetStrideElemsCount()
 
 
 
-void LoadMaterialTextures(Tilc::Graphics::TMesh* Mesh, aiMaterial* Material, aiTextureType TextureType, const Tilc::TExtString& TextureTypeName)
+void LoadMaterialTextures(Tilc::Game3D::TMesh* Mesh, aiMaterial* Material, aiTextureType TextureType, const Tilc::TExtString& TextureTypeName)
 {
     if (Material->GetTextureCount(TextureType) > 0u)
     {
         aiString TextureName;
         Material->GetTexture(TextureType, 0u, &TextureName);
 
-        if (!Tilc::GameObject->GetContext()->m_TextureManager->GetResource(TextureName.C_Str()))
+        if (!Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource(TextureName.C_Str()))
         {
-            Tilc::GameObject->GetContext()->m_TextureManager->RequireResource(TextureName.C_Str());
+            Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource(TextureName.C_Str());
         }
 
         if (TextureType == aiTextureType_DIFFUSE)
         {
-            Mesh->m_Textures.push_back({ Mesh->DiffuseTexturesCount, Tilc::GameObject->GetContext()->m_TextureManager->GetResource(TextureName.C_Str())->AsGLTexture(), TextureTypeName });
+        	Mesh->m_Textures.push_back({ Mesh->DiffuseTexturesCount, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource(TextureName.C_Str())->AsGLTexture(), TextureTypeName });
             ++Mesh->DiffuseTexturesCount;
         }
         else if (TextureType == aiTextureType_SPECULAR)
         {
-            Mesh->m_Textures.push_back({ 2 + Mesh->SpecularTexturesCount, Tilc::GameObject->GetContext()->m_TextureManager->GetResource(TextureName.C_Str())->AsGLTexture(), TextureTypeName });
+            Mesh->m_Textures.push_back({ 2 + Mesh->SpecularTexturesCount, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource(TextureName.C_Str())->AsGLTexture(), TextureTypeName });
             ++Mesh->SpecularTexturesCount;
         }
     }
 }
 
-Tilc::Graphics::TMesh* ReadMesh(aiMesh* AssimpMesh, const aiScene* Scene, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false)
+Tilc::Game3D::TMesh* ReadMesh(aiMesh* AssimpMesh, const aiScene* Scene, Tilc::Game3D::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false)
 {
 	uint32_t i;
 
-	Tilc::Graphics::TMesh* Mesh = new Tilc::Graphics::TMesh(Pipeline);
+	Tilc::Game3D::TMesh* Mesh = new Tilc::Game3D::TMesh(Pipeline);
     if (!Mesh) return nullptr;
 	Mesh->m_VertexData.reserve(AssimpMesh->mNumVertices * (3 + 2 + 3)); // Vertices Pos Num + Texture Coords Num + Normal Coords Num
 	for (i = 0u; i < AssimpMesh->mNumVertices; ++i)
@@ -658,9 +658,9 @@ Tilc::Graphics::TMesh* ReadMesh(aiMesh* AssimpMesh, const aiScene* Scene, Tilc::
 		}
 	}
 
-	Mesh->m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0});
-	Mesh->m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 3});
-	Mesh->m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexNormal"), 5});
+	Mesh->m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0});
+	Mesh->m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 3});
+	Mesh->m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexNormal"), 5});
 	Mesh->SetStrideElemsCount(8);
 
     if (AssimpMesh->mMaterialIndex >= 0)
@@ -678,12 +678,12 @@ Tilc::Graphics::TMesh* ReadMesh(aiMesh* AssimpMesh, const aiScene* Scene, Tilc::
 	return Mesh;
 }
 
-int ReadNode(std::vector<Tilc::Graphics::TMesh*>& Meshes, aiNode* Node, const aiScene* Scene, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false)
+int ReadNode(std::vector<Tilc::Game3D::TMesh*>& Meshes, aiNode* Node, const aiScene* Scene, Tilc::Game3D::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false)
 {
 	for (uint32_t i = 0u; i < Node->mNumMeshes; ++i)
 	{
 		aiMesh* AssimpMesh = Scene->mMeshes[Node->mMeshes[i]];
-		Tilc::Graphics::TMesh* Mesh = ReadMesh(AssimpMesh, Scene, Pipeline, ReverseTexturesOnYAxis);
+		Tilc::Game3D::TMesh* Mesh = ReadMesh(AssimpMesh, Scene, Pipeline, ReverseTexturesOnYAxis);
 		if (Mesh)
 		{
 			Meshes.push_back(Mesh);
@@ -692,7 +692,7 @@ int ReadNode(std::vector<Tilc::Graphics::TMesh*>& Meshes, aiNode* Node, const ai
 	return 0;
 }
 
-int Tilc::Graphics::LoadMeshesFromFile(const std::string& ModelFileName, std::vector<TMesh*>& Meshes, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis)
+int Tilc::Game3D::LoadMeshesFromFile(const std::string& ModelFileName, std::vector<TMesh*>& Meshes, Tilc::Game3D::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis)
 {
 	Assimp::Importer importer;
 

@@ -1,4 +1,4 @@
-#include "Tilc/Graphics/OpenGL/Shader.h"
+#include "Tilc/Game3D/OpenGL/Shader.h"
 #include "Tilc/Game.h"
 #include "Tilc/Utils/FileUtils.h"
 #include "Tilc/Utils/ExtString.h"
@@ -9,24 +9,24 @@
 #include "SDL3/SDL.h"
 
 
-Tilc::Graphics::OpenGL::TPipeline::TPipeline(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
+Tilc::Game3D::OpenGL::TPipeline::TPipeline(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
 {
     Load(VertexPathOrData, FragmentPathOrData, GeometryPathOrData);
 }
 
-Tilc::Graphics::OpenGL::TPipeline::TPipeline(const std::string& VertexPathOrData, const std::string& FragmentPathOrData, const std::string& GeometryPathOrData)
+Tilc::Game3D::OpenGL::TPipeline::TPipeline(const std::string& VertexPathOrData, const std::string& FragmentPathOrData, const std::string& GeometryPathOrData)
 {
     Load(VertexPathOrData.c_str(), FragmentPathOrData.c_str(), GeometryPathOrData.c_str());
 }
 
-Tilc::Graphics::OpenGL::TPipeline::~TPipeline()
+Tilc::Game3D::OpenGL::TPipeline::~TPipeline()
 {
     Destroy();
 }
 
 // generates the shader on the fly
 // ------------------------------------------------------------------------
-void Tilc::Graphics::OpenGL::TPipeline::Load(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
+void Tilc::Game3D::OpenGL::TPipeline::Load(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
 {
     bool HasVertexShader = (VertexPathOrData && strcmp(VertexPathOrData, "") != 0);
     bool HasFragmentShader = (FragmentPathOrData && strcmp(FragmentPathOrData, "") != 0);
@@ -129,13 +129,13 @@ void Tilc::Graphics::OpenGL::TPipeline::Load(const char* VertexPathOrData, const
     }
 }
 
-void Tilc::Graphics::OpenGL::TPipeline::Reload(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
+void Tilc::Game3D::OpenGL::TPipeline::Reload(const char* VertexPathOrData, const char* FragmentPathOrData, const char* GeometryPathOrData)
 {
     Destroy();
     Load(VertexPathOrData, FragmentPathOrData, GeometryPathOrData);
 }
 
-void Tilc::Graphics::OpenGL::TPipeline::LoadComputeShader(const char* PathOrData)
+void Tilc::Game3D::OpenGL::TPipeline::LoadComputeShader(const char* PathOrData)
 {
 #if FORCE_OPENGL_ES != 1
     Tilc::TExtString Code;
@@ -162,7 +162,7 @@ void Tilc::Graphics::OpenGL::TPipeline::LoadComputeShader(const char* PathOrData
 #endif
 }
 
-void Tilc::Graphics::OpenGL::TPipeline::Destroy()
+void Tilc::Game3D::OpenGL::TPipeline::Destroy()
 {
 #if FORCE_OPENGL_ES == 1
     // Delete program (monolithic program in GLES3)
@@ -217,7 +217,7 @@ void Tilc::Graphics::OpenGL::TPipeline::Destroy()
 #endif
 }
 
-GLuint Tilc::Graphics::OpenGL::CompileShader(const GLchar* SourceCode, GLenum Stage, const std::string& CompilationMessage)
+GLuint Tilc::Game3D::OpenGL::CompileShader(const GLchar* SourceCode, GLenum Stage, const std::string& CompilationMessage)
 {
 #if FORCE_OPENGL_ES != 1
     GLuint ShaderProgram = glCreateShaderProgramv(Stage, 1, &SourceCode);

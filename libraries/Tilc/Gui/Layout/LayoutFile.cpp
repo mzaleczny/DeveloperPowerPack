@@ -19,7 +19,6 @@
 #include "Tilc/Utils/FileUtils.h"
 #include "Tilc/Game.h"
 #include <cstring>
-
 #include "Tilc/Resources/TextureManager.h"
 
 Tilc::Gui::TLayoutFile::TLayoutFile()

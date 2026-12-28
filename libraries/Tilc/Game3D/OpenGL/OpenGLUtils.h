@@ -4,7 +4,7 @@
 
 namespace Tilc
 {
-    namespace Graphics
+    namespace Game3D
     {
         namespace OpenGL
         {

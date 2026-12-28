@@ -1,9 +1,9 @@
-#include "OpenGLUtils.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
 #include <SDL3/SDL.h>
 #include "Tilc/configure.h"
 #include "Tilc/OpenGL.h"
 
-void Tilc::Graphics::OpenGL::PrintOpenGLError(const std::string& PrefixString)
+void Tilc::Game3D::OpenGL::PrintOpenGLError(const std::string& PrefixString)
 {
 	GLenum GLErrorCode;
 	while ((GLErrorCode = glGetError()) != GL_NO_ERROR)
@@ -21,7 +21,7 @@ void Tilc::Graphics::OpenGL::PrintOpenGLError(const std::string& PrefixString)
 	}
 }
 
-void Tilc::Graphics::OpenGL::PrintGLVersionInfo()
+void Tilc::Game3D::OpenGL::PrintGLVersionInfo()
 {
 	const GLubyte* Renderer = glGetString(GL_RENDERER);
 	const GLubyte* Vendor = glGetString(GL_VENDOR);

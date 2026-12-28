@@ -1,6 +1,6 @@
 #include "EventManager.h"
 #include "StateManager.h"
-#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Game3D/Camera.h"
 #include "Tilc/Audio/Music.h"
 #include "Tilc/Gui/Theme.h"
 #include "Tilc/Gui/StyledWindow.h"
@@ -54,7 +54,7 @@ SDL_AppResult Tilc::TEventManager::DefaultHandleEvent(const SDL_Event* Event)
 	// Linijka poniżej jest kluczowa do tego, żeby zdarzenie poszło do poprawnego okna i zostało przez nie obsłużone
 	Tilc::GameObject->SetActiveWindow(Window);
 
-	Tilc::Graphics::TCamera* Camera = Tilc::GameObject->GetCurrentCamera();
+	Tilc::Game3D::TCamera* Camera = Tilc::GameObject->GetCurrentCamera();
 	if (Event->type == SDL_EVENT_QUIT || Tilc::GameObject->m_Window->IsDone())
 	{
 		return SDL_APP_SUCCESS;
@@ -73,28 +73,28 @@ SDL_AppResult Tilc::TEventManager::DefaultHandleEvent(const SDL_Event* Event)
 			// Camera Forward
 			if (Camera)
 			{
-				Camera->Move(Tilc::Graphics::ECameraDirection::Forward, Tilc::GameObject->m_LastFrameDeltaTime);
+				Camera->Move(Tilc::Game3D::ECameraDirection::Forward, Tilc::GameObject->m_LastFrameDeltaTime);
 			}
 			break;
 		case SDLK_DOWN:
 			// Camera Backward
 			if (Camera)
 			{
-				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Graphics::ECameraDirection::Backward, Tilc::GameObject->m_LastFrameDeltaTime);
+				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Game3D::ECameraDirection::Backward, Tilc::GameObject->m_LastFrameDeltaTime);
 			}
 			break;
 		case SDLK_LEFT:
 			// Camera Left
 			if (Camera)
 			{
-				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Graphics::ECameraDirection::Left, Tilc::GameObject->m_LastFrameDeltaTime);
+				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Game3D::ECameraDirection::Left, Tilc::GameObject->m_LastFrameDeltaTime);
 			}
 			break;
 		case SDLK_RIGHT:
 			// Camera Right
 			if (Camera)
 			{
-				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Graphics::ECameraDirection::Right, Tilc::GameObject->m_LastFrameDeltaTime);
+				Tilc::GameObject->GetCurrentCamera()->Move(Tilc::Game3D::ECameraDirection::Right, Tilc::GameObject->m_LastFrameDeltaTime);
 			}
 			break;
 		}

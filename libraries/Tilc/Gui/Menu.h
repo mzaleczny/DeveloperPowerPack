@@ -10,7 +10,7 @@ namespace Tilc::Audio
 {
 	class TMusic;
 }
-namespace Tilc::Graphics
+namespace Tilc::Game3D
 {
 	class TTextRenderer;
 }
@@ -151,7 +151,7 @@ namespace Tilc::Gui
 		float m_PosX;
 		float m_PosY;
 		int m_Alpha; // 0%-100%, 100% - pelna przezroczystosc
-        Tilc::Graphics::TTextRenderer* m_TextContentForOpenGL{ nullptr };
+        Tilc::Game3D::TTextRenderer* m_TextContentForOpenGL{ nullptr };
         bool m_NeedRegenerateSurface{ false };
 	};
 }

@@ -87,6 +87,10 @@ namespace Tilc::Resources {
 		{
 			return static_cast<Derived*>(this)->LoadFromMemory(data, size, ResourceType);
 		}
+        T* AddResourceFromFile(const Tilc::TExtString& Id, const Tilc::TExtString& FileName, const Tilc::TExtString& ResourceType)
+		{
+			return static_cast<Derived*>(this)->AddResourceFromFile(Id, FileName, ResourceType);
+		}
 	protected:
 		std::pair<T*, unsigned int>* Find(const std::string& Id)
 		{

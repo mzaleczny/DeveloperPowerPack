@@ -6,7 +6,7 @@
 #include "Tilc/DllGlobals.h"
 #include "Tilc/Game2D/World/MapLayer.h"
 #include "Tilc/Utils/Vector.h"
-#include "Tilc/Graphics/Light.h"
+#include "Tilc/Game3D/Light.h"
 #include <unordered_map>
 #include <vector>
 
@@ -16,7 +16,7 @@ namespace Tilc
 	class TBaseState;
 	class TSharedContext;
 
-	namespace Graphics
+	namespace Game3D
 	{
 		class TCamera;
 	}
@@ -30,8 +30,8 @@ namespace Tilc::Game3D
 		TWorld3D();
 		~TWorld3D();
 
-		std::vector<Tilc::Graphics::TCamera*> m_Cameras;
-		Tilc::Graphics::TLights m_Lights;
+		std::vector<Tilc::Game3D::TCamera*> m_Cameras;
+		Tilc::Game3D::TLights m_Lights;
 
 	protected:
 		Tilc::TWindow* m_Window = nullptr;

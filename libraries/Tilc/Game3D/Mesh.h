@@ -3,14 +3,14 @@
 #include "Tilc/configure.h"
 #include "Tilc/OpenGL.h"
 #include "Tilc/DllGlobals.h"
-#include <Tilc/Graphics/OpenGL/Shader.h>
+#include <Tilc/Game3D/OpenGL/Shader.h>
 #include <Tilc/Utils/Types.h>
 #include <Tilc/Utils/ExtString.h>
 #include <vector>
 #include <initializer_list>
 #include <SDL3/SDL.h>
 
-namespace Tilc::Graphics
+namespace Tilc::Game3D
 {
 	enum class EVertexComponent
 	{
@@ -40,7 +40,7 @@ namespace Tilc::Graphics
 	class TMesh;
 
 	// Load mesh from model file using assimp library
-	int DECLSPEC LoadMeshesFromFile(const std::string& ModelFileName, std::vector<TMesh*>& Meshes, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false);
+	int DECLSPEC LoadMeshesFromFile(const std::string& ModelFileName, std::vector<TMesh*>& Meshes, Tilc::Game3D::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis = false);
 
 
 	struct DECLSPEC TVertexDataElem
@@ -86,7 +86,7 @@ namespace Tilc::Graphics
 		bool m_Wireframe = false;
 
 		// Pointer set from outside and managed (deleted) by external code
-		Tilc::Graphics::OpenGL::TPipeline* m_Pipeline = nullptr;
+		Tilc::Game3D::OpenGL::TPipeline* m_Pipeline = nullptr;
 
 		GLuint m_VAO = 0;
 		GLuint m_VBO = 0;
@@ -107,7 +107,7 @@ namespace Tilc::Graphics
         int DiffuseTexturesCount = 0;
         int SpecularTexturesCount = 0;
 
-		TMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+		TMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 		virtual ~TMesh();
 		// InstancesCount = 0 means that we use normal render call
 		// InstancesCount > 0 menas that we use rednder instanced call

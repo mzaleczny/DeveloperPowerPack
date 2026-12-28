@@ -27,7 +27,7 @@ void Tilc::Gui::TImageListView::Draw()
 {
     if (!m_Visible) return;
     SDL_Renderer* Renderer = Tilc::GameObject->GetContext()->m_Window->GetRenderer();
-    Tilc::Resources::TTextureManager* tmgr = Tilc::GameObject->GetContext()->m_TextureManager;
+    Tilc::Resources::TTextureManager* tmgr = (Tilc::Resources::TTextureManager*)Tilc::GameObject->GetContext()->m_TextureManager;
     TTheme* t = Tilc::GameObject->GetContext()->m_Theme;
     SDL_SetRenderDrawColor(Renderer, 0, 0, 125, 255);
     SDL_RenderRect(Renderer, &m_Position);

@@ -5,7 +5,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace Tilc::Graphics
+namespace Tilc::Game3D
 {
 	class TMesh;
 	class TLight;
@@ -16,7 +16,7 @@ namespace Tilc::Graphics
 		PointLight,
 		SpotLight
 	};
-	using TLights = std::unordered_map<ELightType, std::vector<Tilc::Graphics::TLight*>>;
+	using TLights = std::unordered_map<ELightType, std::vector<Tilc::Game3D::TLight*>>;
 
 	class DECLSPEC TLight
 	{

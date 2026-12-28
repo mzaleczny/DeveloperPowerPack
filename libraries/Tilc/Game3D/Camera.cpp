@@ -1,12 +1,12 @@
-#include "Camera.h"
+#include "Tilc/Game3D/Camera.h"
 #include "Tilc/Utils/Math.h"
 #include <iostream>
 
-Tilc::Graphics::TCamera::TCamera()
+Tilc::Game3D::TCamera::TCamera()
 {
 }
 
-Tilc::Graphics::TCamera::TCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up)
+Tilc::Game3D::TCamera::TCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up)
 {
 	m_Position = Position;
 	m_Right = Right;
@@ -14,7 +14,7 @@ Tilc::Graphics::TCamera::TCamera(const Tilc::TVector3D<float>& Position, const T
 	Rotate(0.0f, 0.0f);
 }
 
-void Tilc::Graphics::TCamera::Rotate(float dx, float dy)
+void Tilc::Game3D::TCamera::Rotate(float dx, float dy)
 {
 	// we want camera move by mouse move as in Unreal Engine
 	m_XAngle += MouseSensitivity * dy;
@@ -28,7 +28,7 @@ void Tilc::Graphics::TCamera::Rotate(float dx, float dy)
 	m_Rotation = normalize(qx * qy);
 }
 
-void Tilc::Graphics::TCamera::Move(ECameraDirection Direction, float DeltaTime)
+void Tilc::Game3D::TCamera::Move(ECameraDirection Direction, float DeltaTime)
 {
 	Tilc::TVector3D<float> Right{ m_ViewMatrix.GetRow(0) };
 	Tilc::TVector3D<float> Forward { m_ViewMatrix.GetRow(2) };
@@ -52,7 +52,7 @@ void Tilc::Graphics::TCamera::Move(ECameraDirection Direction, float DeltaTime)
 	m_Position += DirectionVec * DeltaTime * CameraSpeed;
 }
 
-Tilc::TMatrix4<float>& Tilc::Graphics::TCamera::UpdateViewMatrix()
+Tilc::TMatrix4<float>& Tilc::Game3D::TCamera::UpdateViewMatrix()
 {
 	/*
 	Tilc::TVector3D<float> Right{ m_ViewMatrix.GetRow(0) };
@@ -60,8 +60,8 @@ Tilc::TMatrix4<float>& Tilc::Graphics::TCamera::UpdateViewMatrix()
 	std::cout << "Right=" << Right.x << ", " << Right.y << ", " << Right.z << "      ";
 	std::cout << "Forward=" << Forward.x << ", " << Forward.y << ", " << Forward.z << "      \n";
 	std::cout << "m_Position: " << m_Position.x << "    " << m_Position.y << "    " << m_Position.z << "\n";
-	Tilc::Graphics::PrintMatrix(Translate(TMatrix4<float>(1.0f), -m_Position));
-	//Tilc::Graphics::PrintMatrix(QuatToMatrix4(m_Rotation));
+	Tilc::Game3D::PrintMatrix(Translate(TMatrix4<float>(1.0f), -m_Position));
+	//Tilc::Game3D::PrintMatrix(QuatToMatrix4(m_Rotation));
 	//std::cout << "-\n";
 	std::cout << "m_XAngle=" << m_XAngle << "      ";
 	std::cout << "m_YAngle=" << m_YAngle << "      ";
@@ -69,12 +69,12 @@ Tilc::TMatrix4<float>& Tilc::Graphics::TCamera::UpdateViewMatrix()
 	std::cout << "m_Up=" << m_Up.x << ", " << m_Up.y << ", " << m_Up.z << std::endl;
 	*/
 	m_ViewMatrix = QuatToMatrix4(m_Rotation) * Translate(TMatrix4<float>(1.0f), -m_Position);
-	//Tilc::Graphics::PrintMatrix(m_ViewMatrix);
+	//Tilc::Game3D::PrintMatrix(m_ViewMatrix);
 	//std::cout << "\n\n";
 	return m_ViewMatrix;
 }
 
-Tilc::TMatrix4<float> Tilc::Graphics::TCamera::QuatToMatrix4(glm::quat q)
+Tilc::TMatrix4<float> Tilc::Game3D::TCamera::QuatToMatrix4(glm::quat q)
 {
 	/*
 	glm::mat4 m0 = glm::translate(glm::mat4(1.0f), glm::vec3(1, 2, 3));
@@ -103,7 +103,7 @@ Tilc::TMatrix4<float> Tilc::Graphics::TCamera::QuatToMatrix4(glm::quat q)
 }
 
 /*
-void Tilc::Graphics::PrintMatrix(glm::mat4 m)
+void Tilc::Game3D::PrintMatrix(glm::mat4 m)
 {
 	int w = 15;
 	std::cout << std::setw(w) << m[0][0] << std::setw(w) << m[0][1] << std::setw(w) << m[0][2] << std::setw(w) << m[0][3] << std::endl
@@ -112,7 +112,7 @@ void Tilc::Graphics::PrintMatrix(glm::mat4 m)
 			  << std::setw(w) << m[3][0] << std::setw(w) << m[3][1] << std::setw(w) << m[3][2] << std::setw(w) << m[3][3] << std::endl << std::endl;
 }
 
-void Tilc::Graphics::PrintMatrix(Tilc::TMatrix4<float> m)
+void Tilc::Game3D::PrintMatrix(Tilc::TMatrix4<float> m)
 {
 	int w = 15;
 	std::cout << std::setw(w) << m[0][0] << std::setw(w) << m[0][1] << std::setw(w) << m[0][2] << std::setw(w) << m[0][3] << std::endl

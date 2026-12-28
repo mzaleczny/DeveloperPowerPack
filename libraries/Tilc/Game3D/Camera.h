@@ -13,7 +13,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
 
-namespace Tilc::Graphics
+namespace Tilc::Game3D
 {
 	enum class ECameraDirection
 	{

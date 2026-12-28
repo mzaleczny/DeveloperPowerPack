@@ -7,9 +7,9 @@
 #include "Tilc/Game2D/Entity.h"
 #include "Tilc/Game2D/World/World.h"
 #include "Tilc/Game3D/World/World.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/OpenGL/ShadersCommonCode.h"
-#include <Tilc/Graphics/TextRenderer.h>
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/OpenGL/ShadersCommonCode.h"
+#include <Tilc/Game3D/TextRenderer.h>
 
 #include "Audio/Music.h"
 #include "Tilc/Gui/Font.h"
@@ -145,7 +145,7 @@ Tilc::TGame::~TGame()
 		{
 			if (*it)
 			{
-				delete* it;
+				delete *it;
 				*it = nullptr;
 			}
 		}
@@ -319,14 +319,14 @@ Tilc::Gui::TFont* Tilc::TGame::AddFont(const Tilc::TExtString& Key, Tilc::TExtSt
 	return Font;
 }
 
-inline Tilc::Graphics::TCamera* Tilc::TGame::GetCamera(int i)
+inline Tilc::Game3D::TCamera* Tilc::TGame::GetCamera(int i)
 {
 	return m_Context.m_World3D->m_Cameras[i];
 }
 
-Tilc::Graphics::TCamera* Tilc::TGame::AddCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up)
+Tilc::Game3D::TCamera* Tilc::TGame::AddCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up)
 {
-	Tilc::Graphics::TCamera* Camera = new Tilc::Graphics::TCamera(Position, Right, Up);
+	Tilc::Game3D::TCamera* Camera = new Tilc::Game3D::TCamera(Position, Right, Up);
 	if (Camera)
 	{
 		m_Context.m_World3D->m_Cameras.push_back(Camera);
@@ -338,7 +338,7 @@ Tilc::Graphics::TCamera* Tilc::TGame::AddCamera(const Tilc::TVector3D<float>& Po
 	return Camera;
 }
 
-Tilc::Graphics::TCamera* Tilc::TGame::GetCurrentCamera()
+Tilc::Game3D::TCamera* Tilc::TGame::GetCurrentCamera()
 {
 	if (m_Context.m_CurrentCamera >= 0 && m_Context.m_CurrentCamera < m_Context.m_World3D->m_Cameras.size())
 		return m_Context.m_World3D->m_Cameras[m_Context.m_CurrentCamera];
@@ -384,12 +384,12 @@ Tilc::EStateType Tilc::TGame::GetCurrentState()
 	return m_Context.m_EventManager->GetCurrentState();
 }
 
-void Tilc::TGame::AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light)
+void Tilc::TGame::AddLight(Tilc::Game3D::ELightType LightType, Tilc::Game3D::TLight* Light)
 {
 	m_Context.m_World3D->m_Lights[LightType].push_back(Light);
 }
 
-void Tilc::TGame::DoLighting(Tilc::Graphics::TMesh* Mesh)
+void Tilc::TGame::DoLighting(Tilc::Game3D::TMesh* Mesh)
 {
 	int DirectionalLightsIndex = 0;
 	int PointLightsIndex = 0;
@@ -402,13 +402,13 @@ void Tilc::TGame::DoLighting(Tilc::Graphics::TMesh* Mesh)
 			{
 				switch (it->first)
 				{
-				case Tilc::Graphics::ELightType::DirectionalLight:
+				case Tilc::Game3D::ELightType::DirectionalLight:
 					it->second[i]->SendLightParametersToPipelineOfTheMesh(Mesh, DirectionalLightsIndex++);
 					break;
-				case Tilc::Graphics::ELightType::PointLight:
+				case Tilc::Game3D::ELightType::PointLight:
 					it->second[i]->SendLightParametersToPipelineOfTheMesh(Mesh, PointLightsIndex++);
 					break;
-				case Tilc::Graphics::ELightType::SpotLight:
+				case Tilc::Game3D::ELightType::SpotLight:
 					it->second[i]->SendLightParametersToPipelineOfTheMesh(Mesh, SpotLightsIndex++);
 					break;
 				}
@@ -419,9 +419,9 @@ void Tilc::TGame::DoLighting(Tilc::Graphics::TMesh* Mesh)
 
 void Tilc::TGame::ApplyLightingStuffToShaderCode(Tilc::TExtString& Code)
 {
-	int DirectionalLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Graphics::ELightType::DirectionalLight].size();
-	int PointLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Graphics::ELightType::PointLight].size();
-	int SpotLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Graphics::ELightType::SpotLight].size();
+	int DirectionalLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Game3D::ELightType::DirectionalLight].size();
+	int PointLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Game3D::ELightType::PointLight].size();
+	int SpotLightsIndex = m_Context.m_World3D->m_Lights[Tilc::Game3D::ELightType::SpotLight].size();
 
 	TExtString Template = CommonLightingStuff;
 	Template = Template.StrReplace("{{DIRECTIONAL_LIGHTS_COUNT}}", std::to_string(DirectionalLightsIndex));

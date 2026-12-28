@@ -37,6 +37,7 @@ namespace Tilc::Graphics {
     DECLSPEC Tilc::TExtString SaveSurfaceToWEBPMemory(SDL_Surface* surface);
     DECLSPEC Tilc::TExtString SaveSurfaceToMemory(SDL_Surface* surface, EFileType FileType);
     //COLORREF WINAPI HexToRGB(CString hex_color);
+    DECLSPEC SDL_Surface* LoadSurfaceFromMemory(const unsigned char* data, int size, bool ForceAddAlpha = false);
 
     template <typename T>
     Tilc::TExtVectorContainer<T> Interpolate(T i0, T d0, T i1, T d1)

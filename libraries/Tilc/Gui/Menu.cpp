@@ -6,7 +6,7 @@
 #include "Tilc/Utils/Vector.h"
 #include "Tilc/Data/DataDbResources.h"
 #include "Tilc/Audio/Music.h"
-#include "Tilc/Graphics/TextRenderer.h"
+#include "Tilc/Game3D/TextRenderer.h"
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
@@ -31,7 +31,7 @@ Tilc::Gui::TMenu::TMenu(TGuiControl* parent, const Tilc::TExtString& name, const
 {
     ++MenuCounter;
     Tilc::TExtString TextureResourceName = "Menu" + std::to_string(MenuCounter);
-    m_TextContentForOpenGL = new Tilc::Graphics::TTextRenderer(TextureResourceName, SurfaceWidth, SurfaceHeight);
+    m_TextContentForOpenGL = new Tilc::Game3D::TTextRenderer(TextureResourceName, SurfaceWidth, SurfaceHeight);
     if (m_TextContentForOpenGL)
     {
         m_TextContentForOpenGL->SetStandard2DRenderConfig("", "");

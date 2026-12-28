@@ -8,7 +8,8 @@
 #include "Tilc/Window.h"
 #include "Tilc/StateManager.h"
 #include "Tilc/GameState.h"
-#include "Tilc/Graphics/Light.h"
+#include "Tilc/Game3D/Light.h"
+#include <Tilc/Resources/ResourceManager.h>
 #include "SDL3/SDL.h"
 #include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3_mixer/SDL_mixer.h>
@@ -22,6 +23,7 @@ namespace Tilc
 	}
 	namespace Resources
 	{
+		class TResourceTexture;
 		class TTextureManager;
 	}
 	namespace Game2D
@@ -32,10 +34,12 @@ namespace Tilc
 	namespace Game3D
 	{
 		class TWorld3D;
-	}
-	namespace Graphics
-	{
 		class TCamera;
+		namespace Resources
+		{
+			class TResourceTexture3D;
+			class TTextureManager;
+		}
 	}
 	namespace Gui
 	{
@@ -58,6 +62,7 @@ namespace Tilc
         TWindow* m_Window{};
 		TEventManager* m_EventManager{};
 		Tilc::Resources::TTextureManager* m_TextureManager{};
+		Tilc::Game3D::Resources::TTextureManager* m_TextureManager3D{};
 		Tilc::Game2D::TWorld2D* m_World2D{};
 		Tilc::Game2D::TEntityManager* m_EntityManager{};
 		Tilc::Game3D::TWorld3D* m_World3D{};
@@ -116,13 +121,13 @@ namespace Tilc
 			return m_Context.m_Fonts[Key];
 		}
 
-		Tilc::Graphics::TCamera* AddCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up);
-		inline Tilc::Graphics::TCamera* GetCamera(int i);
+		Tilc::Game3D::TCamera* AddCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up);
+		inline Tilc::Game3D::TCamera* GetCamera(int i);
 		void SetCurrentCamera(int i)
 		{
 			m_Context.m_CurrentCamera = i;
 		}
-		Tilc::Graphics::TCamera* GetCurrentCamera();
+		Tilc::Game3D::TCamera* GetCurrentCamera();
 
 		void LateUpdate();
 		EStateType GetCurrentState();
@@ -133,8 +138,8 @@ namespace Tilc
 
 		inline TSharedContext* GetContext() { return &m_Context; }
 
-		void AddLight(Tilc::Graphics::ELightType LightType, Tilc::Graphics::TLight* Light);
-		void DoLighting(Tilc::Graphics::TMesh* Mesh);
+		void AddLight(Tilc::Game3D::ELightType LightType, Tilc::Game3D::TLight* Light);
+		void DoLighting(Tilc::Game3D::TMesh* Mesh);
 		void ApplyLightingStuffToShaderCode(Tilc::TExtString& Code);
         void InitGuiMode();
         void CreateCursor();

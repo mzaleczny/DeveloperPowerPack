@@ -13,7 +13,7 @@
 #include "Tilc/Utils/Vector.h"
 
 
-namespace Tilc::Graphics::OpenGL
+namespace Tilc::Game3D::OpenGL
 {
     using TNameToLocation = std::map<std::string, GLint>;
     using TShaderItemsLocations = std::map<GLuint, TNameToLocation>;

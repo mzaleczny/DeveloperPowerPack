@@ -1,5 +1,6 @@
 #include "Tilc/Graphics/GraphicsUtils.h"
 #include "Tilc/Utils/ExtString.h"
+#include "Tilc/Game.h"
 #include <queue>
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
@@ -716,4 +717,29 @@ Tilc::TExtString Tilc::Graphics::SaveSurfaceToMemory(SDL_Surface* surface, EFile
     // Przycinamy stringa do faktycznej liczby zapisanych bajtów
     buffer.resize(static_cast<size_t>(realSize));
     return buffer;
+}
+
+DECLSPEC SDL_Surface* Tilc::Graphics::LoadSurfaceFromMemory(const unsigned char* data, int size, bool ForceAddAlpha)
+{
+    SDL_Surface* Surface{};
+    SDL_Renderer* Renderer = Tilc::GameObject->m_Window->GetRenderer();
+    if (Renderer)
+    {
+        SDL_IOStream* io = SDL_IOFromMem((void*)data, (size_t)size);
+        if (!io)
+        {
+            std::cerr << "Błąd SDL_IOFromMem: " << SDL_GetError() << std::endl;
+            return nullptr;
+        }
+
+        Surface = IMG_Load_IO(io, true);
+        if (Surface && ForceAddAlpha)
+        {
+            // Konwersja wymuszająca format RGBA32
+            SDL_Surface* rgbaSurface = SDL_ConvertSurface(Surface, SDL_PIXELFORMAT_RGBA32);
+            SDL_DestroySurface(Surface);
+            Surface = rgbaSurface;
+        }
+    }
+    return Surface;
 }

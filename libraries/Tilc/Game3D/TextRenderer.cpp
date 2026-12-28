@@ -1,19 +1,19 @@
-#include "Tilc/Graphics/Model.h"
-#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Game3D/Model.h"
+#include "Tilc/Game3D/Camera.h"
 #include "Tilc/Gui/Font.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/TextRenderer.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/TextRenderer.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 #include <SDL3_ttf/SDL_ttf.h>
 #include <SDL3_image/SDL_image.h>
 
-Tilc::Graphics::TTextRenderer::TTextRenderer(const Tilc::TExtString& TextureResourceName, int SurfaceWidth, int SurfaceHeight)
+Tilc::Game3D::TTextRenderer::TTextRenderer(const Tilc::TExtString& TextureResourceName, int SurfaceWidth, int SurfaceHeight)
     : TMesh(nullptr), m_DestroyPipeline(true), m_TextureResourceName(TextureResourceName), m_SurfaceWidth(SurfaceWidth), m_SurfaceHeight(SurfaceHeight)
 {
     m_NeedRegenerateBuffers = true;
     m_Surface = SDL_CreateSurface(m_SurfaceWidth, m_SurfaceHeight, SDL_PIXELFORMAT_RGBA32);
 
-    m_Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+    m_Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
         R"(
         #version 450 core
         #extension GL_ARB_separate_shader_objects: enable
@@ -64,18 +64,18 @@ Tilc::Graphics::TTextRenderer::TTextRenderer(const Tilc::TExtString& TextureReso
     );
 }
 
-Tilc::Graphics::TTextRenderer::TTextRenderer(Tilc::Graphics::OpenGL::TPipeline* Pipeline, const Tilc::TExtString& TextureResourceName, int SurfaceWidth, int SurfaceHeight)
+Tilc::Game3D::TTextRenderer::TTextRenderer(Tilc::Game3D::OpenGL::TPipeline* Pipeline, const Tilc::TExtString& TextureResourceName, int SurfaceWidth, int SurfaceHeight)
     : TMesh(Pipeline), m_DestroyPipeline(false), m_TextureResourceName(TextureResourceName), m_SurfaceWidth(SurfaceWidth), m_SurfaceHeight(SurfaceHeight)
 {
     m_NeedRegenerateBuffers = true;
     m_Surface = SDL_CreateSurface(m_SurfaceWidth, m_SurfaceHeight, SDL_PIXELFORMAT_RGBA32);
 }
 
-Tilc::Graphics::TTextRenderer::~TTextRenderer()
+Tilc::Game3D::TTextRenderer::~TTextRenderer()
 {
-    if (Tilc::GameObject->GetContext()->m_TextureManager)
+    if (Tilc::GameObject->GetContext()->m_TextureManager3D)
     {
-        while (Tilc::GameObject->GetContext()->m_TextureManager->ReleaseResource(m_TextureResourceName))
+        while (Tilc::GameObject->GetContext()->m_TextureManager3D->ReleaseResource(m_TextureResourceName))
         {
         }
     }
@@ -94,7 +94,7 @@ Tilc::Graphics::TTextRenderer::~TTextRenderer()
     }
 }
 
-void Tilc::Graphics::TTextRenderer::Render(GLenum DrawType, bool UseEBO, int InstancesCount)
+void Tilc::Game3D::TTextRenderer::Render(GLenum DrawType, bool UseEBO, int InstancesCount)
 {
     GLint IsBlendOn, BlendSFactor, BlendDFactor;
     glGetIntegerv(GL_BLEND, &IsBlendOn);
@@ -129,7 +129,7 @@ void Tilc::Graphics::TTextRenderer::Render(GLenum DrawType, bool UseEBO, int Ins
     }
 }
 
-void Tilc::Graphics::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
+void Tilc::Game3D::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
 {
     Tilc::TVector2D<int> WindowSize = Tilc::GameObject->GetContext()->m_Window->GetWindowSize();
 
@@ -184,7 +184,7 @@ void Tilc::Graphics::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
 
     if (m_VertexData16.size() > 0 || m_VertexData.size() > 0)
     {
-        m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager->GetResource(m_TextureResourceName)->AsGLTexture() });
+        m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource(m_TextureResourceName)->AsGLTexture() });
     }
 
     DeleteVAOAndBuffers();
@@ -199,7 +199,7 @@ void Tilc::Graphics::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
     m_NeedRegenerateBuffers = false;
 }
 
-Tilc::Graphics::FTextTextureInfo* Tilc::Graphics::TTextRenderer::AddText(const Tilc::TExtString& Text, const Tilc::TExtString& FontName)
+Tilc::Game3D::FTextTextureInfo* Tilc::Game3D::TTextRenderer::AddText(const Tilc::TExtString& Text, const Tilc::TExtString& FontName)
 {
     // If text not found in map
     TFontNameToFontInfoMap* FontNameToFontInfo = Find(Text);
@@ -242,7 +242,7 @@ Tilc::Graphics::FTextTextureInfo* Tilc::Graphics::TTextRenderer::AddText(const T
     return nullptr;
 }
 
-Tilc::Graphics::TFontNameToFontInfoMap* Tilc::Graphics::TTextRenderer::Find(const Tilc::TExtString& Text)
+Tilc::Game3D::TFontNameToFontInfoMap* Tilc::Game3D::TTextRenderer::Find(const Tilc::TExtString& Text)
 {
     auto ItrText  = m_TextTextureInfo.find(Text);
     if (ItrText != m_TextTextureInfo.end())
@@ -252,7 +252,7 @@ Tilc::Graphics::TFontNameToFontInfoMap* Tilc::Graphics::TTextRenderer::Find(cons
     return nullptr;
 }
 
-Tilc::Graphics::FTextTextureInfo* Tilc::Graphics::TTextRenderer::Find(const Tilc::TExtString& Text, const Tilc::TExtString& FontName)
+Tilc::Game3D::FTextTextureInfo* Tilc::Game3D::TTextRenderer::Find(const Tilc::TExtString& Text, const Tilc::TExtString& FontName)
 {
     auto ItrText  = m_TextTextureInfo.find(Text);
     if (ItrText != m_TextTextureInfo.end())
@@ -266,7 +266,7 @@ Tilc::Graphics::FTextTextureInfo* Tilc::Graphics::TTextRenderer::Find(const Tilc
     return nullptr;
 }
 
-void Tilc::Graphics::TTextRenderer::GenerateTextSurface()
+void Tilc::Game3D::TTextRenderer::GenerateTextSurface()
 {
     if (!m_Surface)
     {
@@ -314,15 +314,15 @@ void Tilc::Graphics::TTextRenderer::GenerateTextSurface()
         ++ItrText;
     }
     //IMG_SavePNG(m_Surface, "Test.png");
-    Tilc::Resources::TResourceTexture* Resource = Tilc::GameObject->GetContext()->m_TextureManager->CreateGLTextureResourceFromSDLSurface(m_Surface);
+    Tilc::Game3D::Resources::TResourceTexture3D* Resource = Tilc::GameObject->GetContext()->m_TextureManager3D->CreateGLTextureResourceFromSDLSurface(m_Surface);
     if (Resource)
     {
-        while (Tilc::GameObject->GetContext()->m_TextureManager->ReleaseResource(m_TextureResourceName)) {}
-        Tilc::GameObject->GetContext()->m_TextureManager->AddResource(m_TextureResourceName, Resource);
+        while (Tilc::GameObject->GetContext()->m_TextureManager3D->ReleaseResource(m_TextureResourceName)) {}
+        Tilc::GameObject->GetContext()->m_TextureManager3D->AddResource(m_TextureResourceName, Resource);
     }
 }
 
-void Tilc::Graphics::TTextRenderer::PushTextForRender(float OnScreenX, float OnScreenY, const Tilc::TExtString& Text, const Tilc::TExtString& FontName, SDL_Color Color, bool DrawShadow, int ShadowOffsetX, int ShadowOffsetY, SDL_Color ShadowColor)
+void Tilc::Game3D::TTextRenderer::PushTextForRender(float OnScreenX, float OnScreenY, const Tilc::TExtString& Text, const Tilc::TExtString& FontName, SDL_Color Color, bool DrawShadow, int ShadowOffsetX, int ShadowOffsetY, SDL_Color ShadowColor)
 {
     FTextTextureInfo* Info = Find(Text, FontName);
     if (!Info)
@@ -342,7 +342,7 @@ void Tilc::Graphics::TTextRenderer::PushTextForRender(float OnScreenX, float OnS
     }
 }
 
-void Tilc::Graphics::TTextRenderer::PushTextForRender16(float OnScreenX, float OnScreenY, const Tilc::TExtString& Text, const Tilc::TExtString& FontName, SDL_Color Color, bool DrawShadow, int ShadowOffsetX, int ShadowOffsetY, SDL_Color ShadowColor)
+void Tilc::Game3D::TTextRenderer::PushTextForRender16(float OnScreenX, float OnScreenY, const Tilc::TExtString& Text, const Tilc::TExtString& FontName, SDL_Color Color, bool DrawShadow, int ShadowOffsetX, int ShadowOffsetY, SDL_Color ShadowColor)
 {
     FTextTextureInfo* Info = Find(Text, FontName);
     if (!Info)

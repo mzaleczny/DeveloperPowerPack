@@ -1,8 +1,8 @@
-#include "Tilc/Graphics/Model.h"
-#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Game3D/Model.h"
+#include "Tilc/Game3D/Camera.h"
 #include "Tilc/Game.h"
 
-Tilc::Graphics::TModel::~TModel()
+Tilc::Game3D::TModel::~TModel()
 {
     for (size_t i = 0; i < m_Meshes.size(); ++i)
     {
@@ -14,7 +14,7 @@ Tilc::Graphics::TModel::~TModel()
     m_Meshes.clear();
 }
 
-void Tilc::Graphics::TModel::LoadModel(const Tilc::TExtString& Path, Tilc::Graphics::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis)
+void Tilc::Game3D::TModel::LoadModel(const Tilc::TExtString& Path, Tilc::Game3D::OpenGL::TPipeline* Pipeline, bool ReverseTexturesOnYAxis)
 {
 	m_Directory = Path.substr(0, Path.find_last_of('/'));
 	LoadMeshesFromFile(Path, m_Meshes, Pipeline, ReverseTexturesOnYAxis);
@@ -48,7 +48,7 @@ void Tilc::Graphics::TModel::LoadModel(const Tilc::TExtString& Path, Tilc::Graph
 	}
 }
 
-void Tilc::Graphics::TModel::Render(Tilc::TMatrix4<float>& ProjectionMatrix, Tilc::TMatrix4<float>& ViewMatrix, Tilc::TMatrix4<float>& ModelMatrix)
+void Tilc::Game3D::TModel::Render(Tilc::TMatrix4<float>& ProjectionMatrix, Tilc::TMatrix4<float>& ViewMatrix, Tilc::TMatrix4<float>& ModelMatrix)
 {
     Tilc::TMatrix4<float> MVPMatrix = ProjectionMatrix * ViewMatrix * ModelMatrix;
 

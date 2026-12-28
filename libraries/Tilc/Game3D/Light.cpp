@@ -1,9 +1,9 @@
-#include "Tilc/Graphics/Light.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/Camera.h"
+#include "Tilc/Game3D/Light.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Camera.h"
 #include "Tilc/Utils/Math.h"
 
-void Tilc::Graphics::TDirectionalLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
+void Tilc::Game3D::TDirectionalLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
 {
 	std::string LightGLSLVar = "DirectionalLights[" + std::to_string(LightIndex) + "]";
 
@@ -18,7 +18,7 @@ void Tilc::Graphics::TDirectionalLight::SendLightParametersToPipelineOfTheMesh(T
 	Mesh->m_Pipeline->SetVec3(Mesh->m_Pipeline->m_FragmentShader, LightGLSLVar + ".LightComponents.Specular", m_SpecularColor);
 }
 
-void Tilc::Graphics::TPointLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
+void Tilc::Game3D::TPointLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
 {
 	std::string LightGLSLVar = "PointLights[" + std::to_string(LightIndex) + "]";
 
@@ -39,7 +39,7 @@ void Tilc::Graphics::TPointLight::SendLightParametersToPipelineOfTheMesh(TMesh* 
 	Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_FragmentShader, LightGLSLVar + ".QuadraticAttenuationFactor", m_QuadraticAttenuationFactor);
 }
 
-void Tilc::Graphics::TSpotLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
+void Tilc::Game3D::TSpotLight::SendLightParametersToPipelineOfTheMesh(TMesh* Mesh, int LightIndex)
 {
 	std::string LightGLSLVar = "SpotLights[" + std::to_string(LightIndex) + "]";
 

@@ -2,6 +2,7 @@
 #if (BUILD_WITH_SDL3 == 1) && (BUILD_WITH_SDL3_IMAGE == 1) && (BUILD_WITH_OPENGL == 1)
 	#include "Tilc/Game3D/World/World.h"
 	#include "Tilc/Resources/TextureManager.h"
+	#include "Tilc/Game3D/Resources/TextureManager.h"
 #endif
 #if BUILD_WITH_GUI == 1
 	#include "Tilc/Gui/Theme.h"
@@ -65,6 +66,7 @@ SDL_AppResult Tilc::InitTilc(const Tilc::TExtString& WindowTitle, const unsigned
 	ctx->m_Window = Tilc::GameObject->m_Window;
 	ctx->m_EventManager = Tilc::GameObject->m_Window->GetEventManager();
     ctx->m_TextureManager = new Tilc::Resources::TTextureManager(ResourcesDataFile);
+    ctx->m_TextureManager3D = new Tilc::Game3D::Resources::TTextureManager(ResourcesDataFile);
 	ctx->m_Theme = new Tilc::Gui::TTheme(DefaultThemeName);
     ctx->m_Theme->Load();
 
