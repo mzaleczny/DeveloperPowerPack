@@ -13,16 +13,16 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Resources/TextureManager.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
 
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
-class TStaticMesh : public Tilc::Graphics::TMesh
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
 
@@ -43,7 +43,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(R"(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
 
@@ -177,9 +177,9 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 
 void SDL_AppQuit(void* appstate, SDL_AppResult result)
 {
-	if (Tilc::GameObject->GetContext()->m_TextureManager)
+	if (Tilc::GameObject->GetContext()->m_TextureManager3D)
 	{
-		Tilc::GameObject->GetContext()->m_TextureManager->ReleaseResource("Wood");
+		Tilc::GameObject->GetContext()->m_TextureManager3D->ReleaseResource("Wood");
 	}
 	if (Pipeline)
 	{
@@ -192,7 +192,7 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: TMesh(Pipeline)
 {
 	const constexpr int ParticleCount = 1u << 21;
@@ -211,7 +211,7 @@ TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
 		}
 	}
 
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 4, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 4, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
 	SetStrideElemsCount(4);
 	CreateVAOAndBuffers<float, GLuint>(ParticleCount);
 	m_VertexData.clear();

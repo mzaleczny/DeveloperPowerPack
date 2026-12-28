@@ -12,26 +12,26 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
-#include "Tilc/Graphics/TextRenderer.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
+#include "Tilc/Game3D/TextRenderer.h"
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-    TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+    TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* PipelineScene;
+Tilc::Game3D::OpenGL::TPipeline* PipelineScene;
 Tilc::TMatrix4<float> ProjectionMatrix = Tilc::Perspective(45.0f, static_cast<float>(SCR_WIDTH) / SCR_HEIGHT, 0.1f, 100.0f);
 bool PerspectiveProjection = true;
 
 
-Tilc::Graphics::TDirectionalLight* DirectionalLight;
-std::vector<Tilc::Graphics::TPointLight*> PointLights;
-Tilc::Graphics::TTextRenderer* TextContent = nullptr;
+Tilc::Game3D::TDirectionalLight* DirectionalLight;
+std::vector<Tilc::Game3D::TPointLight*> PointLights;
+Tilc::Game3D::TTextRenderer* TextContent = nullptr;
 
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
@@ -55,16 +55,16 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
     glm::vec3 DiffuseColor = LightColor * glm::vec3(0.9f);
     glm::vec3 AmbientColor = DiffuseColor * glm::vec3(0.9f);
     glm::vec3 SpecularColor = glm::vec3(0.4f);
-    DirectionalLight = new Tilc::Graphics::TDirectionalLight();
+    DirectionalLight = new Tilc::Game3D::TDirectionalLight();
     if (!DirectionalLight)
     {
         SDL_Log("Error: Unable to create a Directional Light\n");
         return SDL_APP_FAILURE;
     }
     DirectionalLight->SetProperties(AmbientColor, DiffuseColor, SpecularColor, Tilc::TVector3D<float>(-0.2f, -1.0f, -0.3f));
-    Tilc::GameObject->AddLight(Tilc::Graphics::ELightType::DirectionalLight, DirectionalLight);
+    Tilc::GameObject->AddLight(Tilc::Game3D::ELightType::DirectionalLight, DirectionalLight);
 
-    PipelineScene = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/MultipleLightsSingleModel.vs", "assets/shaders/MultipleLightsSingleModel.fs");
+    PipelineScene = new Tilc::Game3D::OpenGL::TPipeline("assets/shaders/MultipleLightsSingleModel.vs", "assets/shaders/MultipleLightsSingleModel.fs");
     if (!PipelineScene)
     {
         SDL_Log("Error: Unable to create Pipeline\n");
@@ -85,7 +85,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 
 
     Tilc::GameObject->AddFont("MainFont", "assets/fonts/arial.ttf", 20);
-    TextContent = new Tilc::Graphics::TTextRenderer();
+    TextContent = new Tilc::Game3D::TTextRenderer();
     if (!TextContent)
     {
         SDL_Log("Couldn't create Text Content Mesh");
@@ -174,9 +174,9 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 
 void SDL_AppQuit(void* appstate, SDL_AppResult result)
 {
-    if (Tilc::GameObject->GetContext()->m_TextureManager)
+    if (Tilc::GameObject->GetContext()->m_TextureManager3D)
     {
-        Tilc::GameObject->GetContext()->m_TextureManager->ReleaseResource("OpenGL");
+        Tilc::GameObject->GetContext()->m_TextureManager3D->ReleaseResource("OpenGL");
     }
 
     if (Mesh)
@@ -197,20 +197,20 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
-    : Tilc::Graphics::TMesh(Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+    : Tilc::Game3D::TMesh(Pipeline)
 {
     //LoadUnitPlaneData16();
     LoadUnitCubeData16();
 
-    m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
-    m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 8 });
-    m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexNormal"), 10 });
+    m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+    m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 8 });
+    m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexNormal"), 10 });
     SetStrideElemsCount(14);
 
-    if (Tilc::GameObject->GetContext()->m_TextureManager->RequireResource("OpenGL"))
+    if (Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource("OpenGL"))
     {
-        m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager->GetResource("OpenGL")->AsGLTexture() });
+        m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource("OpenGL")->AsGLTexture() });
     }
 
     //CreateVAOAndBuffers<Tilc::float16, GLubyte>(4);

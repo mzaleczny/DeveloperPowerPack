@@ -12,20 +12,20 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/Model.h"
-#include "Tilc/Graphics/Light.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Model.h"
+#include "Tilc/Game3D/Light.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 
-Tilc::Graphics::TModel* Model = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* PipelineScene;
+Tilc::Game3D::TModel* Model = nullptr;
+Tilc::Game3D::OpenGL::TPipeline* PipelineScene;
 Tilc::TMatrix4<float> ProjectionMatrix = Tilc::Perspective(45.0f, static_cast<float>(SCR_WIDTH) / SCR_HEIGHT, 0.1f, 100.0f);
 bool PerspectiveProjection = true;
 
 
-Tilc::Graphics::TDirectionalLight* DirectionalLight;
+Tilc::Game3D::TDirectionalLight* DirectionalLight;
 
 
 
@@ -50,23 +50,23 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	glm::vec3 DiffuseColor = LightColor * glm::vec3(0.9f);
 	glm::vec3 AmbientColor = DiffuseColor * glm::vec3(0.9f);
 	glm::vec3 SpecularColor = glm::vec3(0.4f);
-	DirectionalLight = new Tilc::Graphics::TDirectionalLight();
+	DirectionalLight = new Tilc::Game3D::TDirectionalLight();
 	if (!DirectionalLight)
 	{
 		SDL_Log("Error: Unable to create a Directional Light\n");
 		return SDL_APP_FAILURE;
 	}
 	DirectionalLight->SetProperties(AmbientColor, DiffuseColor, SpecularColor, Tilc::TVector3D<float>(-0.2f, -1.0f, -0.3f));
-	Tilc::GameObject->AddLight(Tilc::Graphics::ELightType::DirectionalLight, DirectionalLight);
+	Tilc::GameObject->AddLight(Tilc::Game3D::ELightType::DirectionalLight, DirectionalLight);
 
-	PipelineScene = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/MultipleLightsSingleModel.vs", "assets/shaders/MultipleLightsSingleModel.fs");
+	PipelineScene = new Tilc::Game3D::OpenGL::TPipeline("assets/shaders/MultipleLightsSingleModel.vs", "assets/shaders/MultipleLightsSingleModel.fs");
 	if (!PipelineScene)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
 
-	Model = new Tilc::Graphics::TModel("assets/GuitarBackpack/obj/backpack.obj", PipelineScene);
+	Model = new Tilc::Game3D::TModel("assets/GuitarBackpack/backpack.obj", PipelineScene, true);
 	if (!Model)
 	{
 		SDL_Log("Error: Unable to load Model\n");

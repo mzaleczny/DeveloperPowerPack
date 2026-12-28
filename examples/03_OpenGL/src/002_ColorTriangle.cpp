@@ -11,16 +11,16 @@
 #include <filesystem>
 #include "Tilc/Tilc.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
@@ -44,7 +44,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	SDL_Log("Maximum nr of vertex attributes supported: %d", nrAttributes);
 
 	//Get vertex attribute location
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
 R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
@@ -145,7 +145,7 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: TMesh(Pipeline)
 {
 	m_VertexData.assign({
@@ -154,8 +154,8 @@ TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
 		 0.0f,	 0.5f,	0.0f,    0.0f, 0.0f, 1.0f
 	});
 
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "InVertexColor"), 3 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "InVertexColor"), 3 });
 	SetStrideElemsCount(6);
 	CreateVAOAndBuffers<float, GLuint>(3);
 }

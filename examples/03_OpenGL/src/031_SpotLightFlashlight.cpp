@@ -13,28 +13,28 @@
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Utils/Math.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/Light.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Light.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
 TStaticMesh* LightMesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* PipelineScene;
-Tilc::Graphics::OpenGL::TPipeline* PipelineDrawLight;
+Tilc::Game3D::OpenGL::TPipeline* PipelineScene;
+Tilc::Game3D::OpenGL::TPipeline* PipelineDrawLight;
 Tilc::TMatrix4<float> ProjectionMatrix = Tilc::Perspective(45.0f, static_cast<float>(SCR_WIDTH) / SCR_HEIGHT, 0.1f, 100.0f);
 bool PerspectiveProjection = true;
 
 
-Tilc::Graphics::TDirectionalLight DirectionalLight;
-Tilc::Graphics::TPointLight PointLight;
-Tilc::Graphics::TSpotLight SpotLight;
+Tilc::Game3D::TDirectionalLight DirectionalLight;
+Tilc::Game3D::TPointLight PointLight;
+Tilc::Game3D::TSpotLight SpotLight;
 
 
 
@@ -55,7 +55,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	PipelineScene = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/DirectionalPointSpotLightCasters.vs", "assets/shaders/DirectionalPointSpotLightCasters.fs");
+	PipelineScene = new Tilc::Game3D::OpenGL::TPipeline("assets/shaders/DirectionalPointSpotLightCasters.vs", "assets/shaders/DirectionalPointSpotLightCasters.fs");
 	if (!PipelineScene)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
@@ -70,7 +70,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	PipelineScene->AddUniform(PipelineScene->m_VertexShader, "MVP");
 	SDL_Log("%d", glGetUniformLocation(PipelineScene->m_VertexShader, "MVP"));
 
-	PipelineDrawLight = new Tilc::Graphics::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_cube.fs");
+	PipelineDrawLight = new Tilc::Game3D::OpenGL::TPipeline("assets/shaders/light_cube.vs", "assets/shaders/light_cube.fs");
 	if (!PipelineDrawLight)
 	{
 		SDL_Log("Error: Unable to create Pipeline\n");
@@ -259,22 +259,22 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
-	: Tilc::Graphics::TMesh(Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+	: Tilc::Game3D::TMesh(Pipeline)
 {
 	LoadUnitCubeData();
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "aPos"), 0 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "aTexCoord"), 6 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "aNormal"), 8 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "aPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "aTexCoord"), 6 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Normal, 3, glGetAttribLocation(Pipeline->m_VertexShader, "aNormal"), 8 });
 	SetStrideElemsCount(11);
 
-	if (Tilc::GameObject->GetContext()->m_TextureManager->RequireResource("Container"))
+	if (Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource("Container"))
 	{
-		m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager->GetResource("Container")->AsGLTexture() });
+		m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource("Container")->AsGLTexture() });
 	}
-	if (Tilc::GameObject->GetContext()->m_TextureManager->RequireResource("ContainerSpecular"))
+	if (Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource("ContainerSpecular"))
 	{
-		m_Textures.push_back({ 1, Tilc::GameObject->GetContext()->m_TextureManager->GetResource("ContainerSpecular")->AsGLTexture() });
+		m_Textures.push_back({ 1, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource("ContainerSpecular")->AsGLTexture() });
 	}
 
 	CreateVAOAndBuffers<float, GLuint>(24);

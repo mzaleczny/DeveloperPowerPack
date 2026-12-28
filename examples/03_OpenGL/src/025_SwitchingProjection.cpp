@@ -12,18 +12,18 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
 Tilc::TMatrix4<float> ProjectionMatrix = Tilc::Perspective(45.0f, static_cast<float>(SCR_WIDTH) / SCR_HEIGHT, 0.1f, 100.0f);
 bool PerspectiveProjection = true;
 
@@ -44,7 +44,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
 		R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
@@ -184,8 +184,8 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
-	: Tilc::Graphics::TMesh(Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+	: Tilc::Game3D::TMesh(Pipeline)
 {
 	LoadUnitCubeData();
 	std::vector<float> Colors = {
@@ -202,9 +202,9 @@ TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
 		m_VertexData[(i * 4) * 11 + 4] = Colors[i * 3 + 1];
 		m_VertexData[(i * 4) * 11 + 5] = Colors[i * 3 + 2];
 	}
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexColor"), 3 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexColor"), 6 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexColor"), 3 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexColor"), 6 });
 	SetStrideElemsCount(11);
 	CreateVAOAndBuffers<float, GLuint>(24);
 }

@@ -13,13 +13,13 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
-std::vector<Tilc::Graphics::TMesh*> Meshes;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
+std::vector<Tilc::Game3D::TMesh*> Meshes;
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
@@ -38,7 +38,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(R"(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(R"(
 		#version 450 core
 		#extension GL_ARB_separate_shader_objects: enable
 
@@ -84,7 +84,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	}
 	Pipeline->AddUniform(Pipeline->m_VertexShader, "Model");
 
-	Tilc::Graphics::LoadMeshesFromFile("assets/dwarf.x", Meshes, Pipeline, true);
+	Tilc::Game3D::LoadMeshesFromFile("assets/dwarf.x", Meshes, Pipeline, false);
 	if (Meshes.size() < 1 || !Meshes[0])
 	{
 		SDL_Log("Error: Unable to create Mesh\n");

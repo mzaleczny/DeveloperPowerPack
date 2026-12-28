@@ -11,17 +11,17 @@
 #include <filesystem>
 #include "Tilc/Tilc.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 	virtual void Render(GLenum DrawType, bool UseEBO = true, int InstancesCount = 0) override;
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
@@ -43,7 +43,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &nrAttributes);
 	SDL_Log("Maximum nr of vertex attributes supported: %d", nrAttributes);
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
 R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
@@ -143,7 +143,7 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: TMesh(Pipeline)
 {
 	m_VertexData.assign({
@@ -151,7 +151,7 @@ TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
 		 0.5f,	-0.5f,	0.0f,
 		 0.0f,	 0.5f,	0.0f
 	});
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
 	SetStrideElemsCount(3);
 	CreateVAOAndBuffers<float, GLuint>(3);
 }
@@ -162,9 +162,9 @@ void TStaticMesh::Render(GLenum DrawType, bool UseEBO, int InstancesCount)
 	{
 		m_Pipeline->Bind();
 
-		float RedColor = sin(Tilc::GameObject->m_TotalElapsed / 400.0f) / 2.0f + 0.5f;
-		float GreenColor = sin(Tilc::GameObject->m_TotalElapsed / 300.0f) / 2.0f + 0.5f;
-		float BlueColor = sin(Tilc::GameObject->m_TotalElapsed / 500.0f) / 2.0f + 0.5f;
+		float RedColor = sin(Tilc::GameObject->m_TotalElapsed / 400000000.0f) / 2.0f + 0.5f;
+		float GreenColor = sin(Tilc::GameObject->m_TotalElapsed / 300000000.0f) / 2.0f + 0.5f;
+		float BlueColor = sin(Tilc::GameObject->m_TotalElapsed / 500000000.0f) / 2.0f + 0.5f;
 
 		m_Pipeline->SetVec4(Mesh->m_Pipeline->m_FragmentShader, "OurColor", Tilc::TVector4D<float>(RedColor, GreenColor, BlueColor, 1.0f));
 

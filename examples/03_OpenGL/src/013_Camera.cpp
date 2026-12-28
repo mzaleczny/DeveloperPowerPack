@@ -13,19 +13,19 @@
 #include "Tilc/Tilc.h"
 #include "Tilc/Utils/Matrix.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/Camera.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
-#include "Tilc/Resources/TextureManager.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/Camera.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Resources/TextureManager.h"
 
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
@@ -44,7 +44,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
 R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
@@ -191,19 +191,19 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
-	: Tilc::Graphics::TMesh(Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+	: Tilc::Game3D::TMesh(Pipeline)
 {
 	LoadUnitCubeData16();
 
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexColor"), 4 });
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 8 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Color, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexColor"), 4 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_TexCoord, 2, glGetAttribLocation(Pipeline->m_VertexShader, "VertexTexCoord"), 8 });
 	SetStrideElemsCount(14);
 
-	if (Tilc::GameObject->GetContext()->m_TextureManager->RequireResource("Wood"))
+	if (Tilc::GameObject->GetContext()->m_TextureManager3D->RequireResource("Wood"))
 	{
-		m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager->GetResource("Wood")->AsGLTexture() });
+		m_Textures.push_back({ 0, Tilc::GameObject->GetContext()->m_TextureManager3D->GetResource("Wood")->AsGLTexture() });
 	}
 
 	CreateVAOAndBuffers<Tilc::float16, GLubyte>(24);

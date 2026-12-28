@@ -11,17 +11,17 @@
 #include <filesystem>
 #include "Tilc/Tilc.h"
 #include "Tilc/Game.h"
-#include "Tilc/Graphics/Mesh.h"
-#include "Tilc/Graphics/OpenGL/OpenGLUtils.h"
+#include "Tilc/Game3D/Mesh.h"
+#include "Tilc/Game3D/OpenGL/OpenGLUtils.h"
 
 
-class TStaticMesh : public Tilc::Graphics::TMesh
+class TStaticMesh : public Tilc::Game3D::TMesh
 {
 public:
-	TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline);
+	TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 };
 TStaticMesh* Mesh = nullptr;
-Tilc::Graphics::OpenGL::TPipeline* Pipeline;
+Tilc::Game3D::OpenGL::TPipeline* Pipeline;
 
 SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 {
@@ -40,7 +40,7 @@ SDL_AppResult SDL_AppInit(void** appstate, int argc, char* argv[])
 	// Load OpenGL entry points using glad. Must be here alse because dll have its own pointers to gl functions that are not visible to exe file
 	gladLoadGL();
 
-	Pipeline = new Tilc::Graphics::OpenGL::TPipeline(
+	Pipeline = new Tilc::Game3D::OpenGL::TPipeline(
 R"(
 #version 450 core
 #extension GL_ARB_separate_shader_objects: enable
@@ -145,8 +145,8 @@ void SDL_AppQuit(void* appstate, SDL_AppResult result)
 
 
 
-TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
-	: Tilc::Graphics::TMesh(Pipeline)
+TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+	: Tilc::Game3D::TMesh(Pipeline)
 {
 	m_VertexData.assign({
 		// FRONT FACE
@@ -168,7 +168,7 @@ TStaticMesh::TStaticMesh(Tilc::Graphics::OpenGL::TPipeline* Pipeline)
 		0, 7, 1, 0, 4, 7, // Two triangles of Top Face
 		2, 6, 5, 2, 5, 3, // Two triangles of Bottom Face
 	});
-	m_VertexComponents.push_back({ Tilc::Graphics::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
 	SetStrideElemsCount(3);
 	CreateVAOAndBuffers<float, GLuint>(8);
 }
