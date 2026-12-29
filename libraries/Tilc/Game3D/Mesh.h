@@ -49,11 +49,29 @@ namespace Tilc::Game3D
 	};
 	struct DECLSPEC TVertexPos
 	{
-		std::array<GLfloat, 3> m_Position;
+		union
+		{
+			GLfloat coords[3];
+			struct
+			{
+				GLfloat x;
+				GLfloat y;
+				GLfloat z;
+			};
+		} m_Position;
 	};
 	struct DECLSPEC TVertexPosColor
 	{
-		std::array<GLfloat, 3> m_Position;
+		union
+		{
+			GLfloat coords[3];
+			struct
+			{
+				GLfloat x;
+				GLfloat y;
+				GLfloat z;
+			};
+		} m_Position;
 		std::array<GLfloat, 3> m_Color;
 	};
 
