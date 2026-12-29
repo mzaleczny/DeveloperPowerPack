@@ -30,6 +30,7 @@ namespace Tilc::Game3D
 		TCamera(const Tilc::TVector3D<float>& Position, const Tilc::TVector3D<float>& Right, const Tilc::TVector3D<float>& Up);
 		void Rotate(float dx, float dy);
 		void Move(ECameraDirection Direction, float DeltaTime);
+		void LookAt(const Tilc::TVector3D<float>& Target, const Tilc::TVector3D<float>& WorldUp = {0.0f, 1.0f, 0.0f});
 		Tilc::TVector3D<float> GetLookAtDirection()
 		{
 			return (-m_ViewMatrix.GetRow(2)).Normalize();

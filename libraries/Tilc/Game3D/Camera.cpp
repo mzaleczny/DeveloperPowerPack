@@ -52,6 +52,27 @@ void Tilc::Game3D::TCamera::Move(ECameraDirection Direction, float DeltaTime)
 	m_Position += DirectionVec * DeltaTime * CameraSpeed;
 }
 
+void Tilc::Game3D::TCamera::LookAt(const Tilc::TVector3D<float>& Target, const Tilc::TVector3D<float>& WorldUp)
+{
+	Tilc::TVector3D<float> F = (Target - m_Position).Normalize();
+	Tilc::TVector3D<float> B = -F;
+	m_Right = Tilc::CrossProduct(F, WorldUp).Normalize();
+	m_Up = Tilc::CrossProduct(m_Right, F).Normalize();
+
+	float tx = -(m_Right.x * m_Position.x + m_Right.y * m_Position.y + m_Right.z * m_Position.z);
+	float ty = -(m_Up.x * m_Position.x + m_Up.y * m_Position.y + m_Up.z * m_Position.z);
+	float tz = -(B.x * m_Position.x + B.y * m_Position.y + B.z * m_Position.z);
+
+	// Kolumna 0
+	m_ViewMatrix.Elems[0] = m_Right.x;  m_ViewMatrix.Elems[4] = m_Up.x;  m_ViewMatrix.Elems[8] = B.x;  m_ViewMatrix.Elems[12] = 0.0f;
+	// Kolumna 1
+	m_ViewMatrix.Elems[1] = m_Right.y;  m_ViewMatrix.Elems[5] = m_Up.y;  m_ViewMatrix.Elems[9] = B.y;  m_ViewMatrix.Elems[13] = 0.0f;
+	// Kolumna 2
+	m_ViewMatrix.Elems[2] = m_Right.z;  m_ViewMatrix.Elems[6] = m_Up.z;  m_ViewMatrix.Elems[10] = B.z; m_ViewMatrix.Elems[14] = 0.0f;
+	// Kolumna 3 (translacja)
+	m_ViewMatrix.Elems[3] = tx;			m_ViewMatrix.Elems[7] = ty;		 m_ViewMatrix.Elems[11] = tz;  m_ViewMatrix.Elems[15] = 1.0f;
+}
+
 Tilc::TMatrix4<float>& Tilc::Game3D::TCamera::UpdateViewMatrix()
 {
 	/*
