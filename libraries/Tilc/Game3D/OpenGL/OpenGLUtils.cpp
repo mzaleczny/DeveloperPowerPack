@@ -27,7 +27,7 @@ void Tilc::Game3D::OpenGL::PrintGLVersionInfo()
 	const GLubyte* Vendor = glGetString(GL_VENDOR);
 	const GLubyte* Version = glGetString(GL_VERSION);
 	const GLubyte* GLSL_Version = glGetString(GL_SHADING_LANGUAGE_VERSION);
-	const GLubyte* Extensions = glGetString(GL_EXTENSIONS);
+	//const GLubyte* Extensions = glGetString(GL_EXTENSIONS);
 	GLint Major, Minor;
 	glGetIntegerv(GL_MAJOR_VERSION, &Major);
 	glGetIntegerv(GL_MINOR_VERSION, &Minor);
@@ -36,5 +36,5 @@ void Tilc::Game3D::OpenGL::PrintGLVersionInfo()
 	SDL_Log("GL Version (string): %s", Version);
 	SDL_Log("GL Version (integer): %d.%d", Major, Minor);
 	SDL_Log("GLSL Version: %s", GLSL_Version);
-	SDL_Log("GL Extensions: %s", Extensions);
+	//SDL_Log("GL Extensions: %s", Extensions);
 }
