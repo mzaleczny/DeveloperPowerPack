@@ -62,6 +62,8 @@ Tilc::Game3D::TTextRenderer::TTextRenderer(const Tilc::TExtString& TextureResour
 
         ""
     );
+    m_Pipeline->AddUniform(m_Pipeline->m_VertexShader, "Model");
+    m_Pipeline->AddUniforms(m_Pipeline->m_FragmentShader, {"tex", "Alpha"});
 }
 
 Tilc::Game3D::TTextRenderer::TTextRenderer(Tilc::Game3D::OpenGL::TPipeline* Pipeline, const Tilc::TExtString& TextureResourceName, int SurfaceWidth, int SurfaceHeight)
@@ -154,7 +156,7 @@ void Tilc::Game3D::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
                 int StartVertexIndex = static_cast<int>(m_VertexData16.size()) / 4;
                 PushTexturedShape16({
                     Info.m_OnScreenX, Info.m_OnScreenY, Rect.x / TextTextureWidth, Rect.y / TextTextureHeight,
-                    Info.m_OnScreenX, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, Rect.x, (Rect.y + Rect.h) / TextTextureHeight,
+                    Info.m_OnScreenX, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, Rect.x / TextTextureWidth, (Rect.y + Rect.h) / TextTextureHeight,
                     Info.m_OnScreenX + (Rect.w / WindowSize.x) * 2.0f, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, (Rect.x + Rect.w) / TextTextureWidth, (Rect.y + Rect.h) / TextTextureHeight,
                     Info.m_OnScreenX + (Rect.w / WindowSize.x) * 2.0f, Info.m_OnScreenY, (Rect.x + Rect.w) / TextTextureWidth, Rect.y / TextTextureHeight,
                     }, {
@@ -168,7 +170,7 @@ void Tilc::Game3D::TTextRenderer::UpdateVertexArraysAndVAO(bool HalfFloat)
                 int StartVertexIndex = static_cast<int>(m_VertexData.size()) / 4;
                 PushTexturedShape({
                     Info.m_OnScreenX, Info.m_OnScreenY, Rect.x / TextTextureWidth, Rect.y / TextTextureHeight,
-                    Info.m_OnScreenX, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, Rect.x, (Rect.y + Rect.h) / TextTextureHeight,
+                    Info.m_OnScreenX, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, Rect.x / TextTextureWidth, (Rect.y + Rect.h) / TextTextureHeight,
                     Info.m_OnScreenX + (Rect.w / WindowSize.x) * 2.0f, Info.m_OnScreenY - (Rect.h / WindowSize.y) * 2.0f, (Rect.x + Rect.w) / TextTextureWidth, (Rect.y + Rect.h) / TextTextureHeight,
                     Info.m_OnScreenX + (Rect.w / WindowSize.x) * 2.0f, Info.m_OnScreenY, (Rect.x + Rect.w) / TextTextureWidth, Rect.y / TextTextureHeight,
                     }, {
