@@ -77,7 +77,7 @@ namespace Tilc::Game3D::OpenGL
 
         void AddUniform(GLuint Shader, const std::string_view uniform)
         {
-            if (m_UniformLocations[m_Pipeline].find(uniform.data()) == m_UniformLocations[m_Pipeline].end())
+            if (m_UniformLocations[Shader].find(uniform.data()) == m_UniformLocations[Shader].end())
             {
                 m_UniformLocations[Shader].emplace(uniform.data(), glGetUniformLocation(Shader, uniform.data()));
             }
@@ -90,6 +90,15 @@ namespace Tilc::Game3D::OpenGL
             {
                 AddUniform(Shader, u);
             }
+        }
+
+        GLint GetUniformLoc(GLuint Shader, const std::string& name) const
+        {
+            auto shaderIt = m_UniformLocations.find(Shader);
+            if (shaderIt == m_UniformLocations.end())
+                return -1;
+            auto locIt = shaderIt->second.find(name);
+            return (locIt != shaderIt->second.end()) ? locIt->second : -1;
         }
 
         // utility uniform functions
