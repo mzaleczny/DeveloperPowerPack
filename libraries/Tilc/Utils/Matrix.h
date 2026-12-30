@@ -85,7 +85,7 @@ namespace Tilc
             };
         }
 
-        TMatrix3<T> operator*(const TMatrix3<T>& Mat)
+        TMatrix3<T> operator*(const TMatrix3<T>& Mat) const
         {
             return {
                 e11 * Mat.e11 + e12 * Mat.e21 + e13 * Mat.e31,
@@ -221,7 +221,7 @@ namespace Tilc
             };
         }
 
-        TMatrix4<T> operator*(const TMatrix4<T>& Mat)
+        TMatrix4<T> operator*(const TMatrix4<T>& Mat) const
         {
             return {
                 e11 * Mat.e11 + e12 * Mat.e21 + e13 * Mat.e31 + e14 * Mat.e41,
