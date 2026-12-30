@@ -11,85 +11,72 @@ Tilc::TMatrix4<float> Tilc::Translate(const Tilc::TMatrix4<float>& Source, const
 
 Tilc::TMatrix4<float> Tilc::RotateAroundXAxis(const Tilc::TMatrix4<float>& Source, float Angle)
 {
-    float c = std::cos(Angle);
-    float s = std::sin(Angle);
+    const float c = std::cos(Angle);
+    const float s = std::sin(Angle);
 
-    Tilc::TMatrix4<float> Rotate = {
-        1.0f,   0.0f,   0.0f,   0.0f,
-        0.0f,   c,      -s,     0.0f,
-        0.0f,   s,      c,      0.0f,
-        0.0f,   0.0f,   0.0f,   1.0f
+    const Tilc::TMatrix4<float> Rotate = {
+        1.0f,  0.0f,  0.0f, 0.0f,
+        0.0f,  c,     s,    0.0f,
+        0.0f, -s,     c,    0.0f,
+        0.0f,  0.0f,  0.0f, 1.0f
     };
 
-    Tilc::TMatrix4<float> Result;
-    Result.SetCol(0, Source.GetCol(0) * Rotate.Elems[0] + Source.GetCol(1) * Rotate.Elems[4] + Source.GetCol(2) * Rotate.Elems[8]);
-    Result.SetCol(1, Source.GetCol(0) * Rotate.Elems[1] + Source.GetCol(1) * Rotate.Elems[5] + Source.GetCol(2) * Rotate.Elems[9]);
-    Result.SetCol(2, Source.GetCol(0) * Rotate.Elems[2] + Source.GetCol(1) * Rotate.Elems[6] + Source.GetCol(2) * Rotate.Elems[10]);
-    Result.SetCol(3, Source.GetCol(3));
-    return Result;
+    return Source * Rotate;
 }
 
 Tilc::TMatrix4<float> Tilc::RotateAroundYAxis(const Tilc::TMatrix4<float>& Source, float Angle)
 {
-    float c = std::cos(Angle);
-    float s = std::sin(Angle);
+    const float c = std::cos(Angle);
+    const float s = std::sin(Angle);
 
-    Tilc::TMatrix4<float> Rotate = {
-        c,      0.0f,   s,      0.0f,
-        0.0f,   1.0f,   0.0f,   0.0f,
-        -s,     0.0f,   c,      0.0f,
-        0.0f,   0.0f,   0.0f,   1.0f
+    const Tilc::TMatrix4<float> Rotate = {
+        c,     0.0f, -s,    0.0f,
+        0.0f,  1.0f,  0.0f, 0.0f,
+        s,     0.0f,  c,    0.0f,
+        0.0f,  0.0f,  0.0f, 1.0f
     };
 
-    Tilc::TMatrix4<float> Result;
-    Result.SetCol(0, Source.GetCol(0) * Rotate.Elems[0] + Source.GetCol(1) * Rotate.Elems[4] + Source.GetCol(2) * Rotate.Elems[8]);
-    Result.SetCol(1, Source.GetCol(0) * Rotate.Elems[1] + Source.GetCol(1) * Rotate.Elems[5] + Source.GetCol(2) * Rotate.Elems[9]);
-    Result.SetCol(2, Source.GetCol(0) * Rotate.Elems[2] + Source.GetCol(1) * Rotate.Elems[6] + Source.GetCol(2) * Rotate.Elems[10]);
-    Result.SetCol(3, Source.GetCol(3));
-    return Result;
+    return Source * Rotate;
 }
 
 Tilc::TMatrix4<float> Tilc::RotateAroundZAxis(const Tilc::TMatrix4<float>& Source, float Angle)
 {
-    float c = std::cos(Angle);
-    float s = std::sin(Angle);
+    const float c = std::cos(Angle);
+    const float s = std::sin(Angle);
 
-    Tilc::TMatrix4<float> Rotate = {
-        c,      -s,     0.0f,   0.0f,
-        s,      c,      0.0f,   0.0f,
-        0.0f,   0.0f,   1.0f,   0.0f,
-        0.0f,   0.0f,   0.0f,   1.0f
+    const Tilc::TMatrix4<float> Rotate = {
+        c,     s,    0.0f, 0.0f,
+       -s,     c,    0.0f, 0.0f,
+        0.0f,  0.0f, 1.0f, 0.0f,
+        0.0f,  0.0f, 0.0f, 1.0f
     };
 
-    Tilc::TMatrix4<float> Result;
-    Result.SetCol(0, Source.GetCol(0) * Rotate.Elems[0] + Source.GetCol(1) * Rotate.Elems[4] + Source.GetCol(2) * Rotate.Elems[8]);
-    Result.SetCol(1, Source.GetCol(0) * Rotate.Elems[1] + Source.GetCol(1) * Rotate.Elems[5] + Source.GetCol(2) * Rotate.Elems[9]);
-    Result.SetCol(2, Source.GetCol(0) * Rotate.Elems[2] + Source.GetCol(1) * Rotate.Elems[6] + Source.GetCol(2) * Rotate.Elems[10]);
-    Result.SetCol(3, Source.GetCol(3));
-    return Result;
+    return Source * Rotate;
 }
 
 Tilc::TMatrix4<float> Tilc::RotateAroundVector(const Tilc::TMatrix4<float>& Source, float Angle, const Tilc::TVector3D<float>& v)
 {
-    float c = cos(Angle);
-    float s = sin(Angle);
+    const float c = std::cos(Angle);
+    const float s = std::sin(Angle);
+
     Tilc::TVector3D<float> axis{ v };
     axis.Normalize();
-    Tilc::TVector3D<float> temp{ axis * (1 - c) };
+    const Tilc::TVector3D<float> temp = axis * (1.0f - c);
 
-    Tilc::TMatrix4<float> Rotate = {
+    // Wierszowy wzór Rodriguesa
+    const Tilc::TMatrix4<float> Rotate = {
         c + temp.x * axis.x,
-        0.0f + temp.y * axis.x - s * axis.z,
-        0.0f + temp.z * axis.x + s * axis.y,
+        temp.x * axis.y + s * axis.z,
+        temp.x * axis.z - s * axis.y,
         0.0f,
 
-        0.0f + temp.x * axis.y + s * axis.z,
+        temp.y * axis.x - s * axis.z,
         c + temp.y * axis.y,
-        0.0f + temp.z * axis.y - s * axis.x,
+        temp.y * axis.z + s * axis.x,
         0.0f,
 
-        0.0f + temp.x * axis.z - s * axis.y,
-        0.0f + temp.y * axis.z + s * axis.x,
+        temp.z * axis.x + s * axis.y,
+        temp.z * axis.y - s * axis.x,
         c + temp.z * axis.z,
         0.0f,
 
@@ -99,14 +86,8 @@ Tilc::TMatrix4<float> Tilc::RotateAroundVector(const Tilc::TMatrix4<float>& Sour
         1.0f
     };
 
-    Tilc::TMatrix4<float> Result;
-    Result.SetCol(0, Source.GetCol(0) * Rotate.Elems[0] + Source.GetCol(1) * Rotate.Elems[4] + Source.GetCol(2) * Rotate.Elems[8]);
-    Result.SetCol(1, Source.GetCol(0) * Rotate.Elems[1] + Source.GetCol(1) * Rotate.Elems[5] + Source.GetCol(2) * Rotate.Elems[9]);
-    Result.SetCol(2, Source.GetCol(0) * Rotate.Elems[2] + Source.GetCol(1) * Rotate.Elems[6] + Source.GetCol(2) * Rotate.Elems[10]);
-    Result.SetCol(3, Source.GetCol(3));
-    return Result;
+    return Source * Rotate;
 }
-
 Tilc::TMatrix4<float> Tilc::Scale(const TMatrix4<float>& Source, const TVector3D<float>& v)
 {
     Tilc::TMatrix4<float> Result(Source);
@@ -249,23 +230,23 @@ Tilc::TMatrix4<float> Tilc::Perspective(float fovy, float aspect, float near, fl
 {
     Tilc::TMatrix4<float> Result;
 
-    float radians = fovy * M_PI / 180.0f;
-    float tan_half_fovy = std::tan(radians / 2.0f);
+    const float radians = static_cast<float>(fovy * M_PI / 180.0);
+    const float tan_half_fovy = std::tan(radians / 2.0f);
 
-    Result.Elems[0] = 1.0f / (tan_half_fovy * aspect);
-    Result.Elems[1] = 0.0f;
-    Result.Elems[2] = 0.0f;
-    Result.Elems[3] = 0.0f;
+    Result.Elems[0]  = 1.0f / (tan_half_fovy * aspect);
+    Result.Elems[1]  = 0.0f;
+    Result.Elems[2]  = 0.0f;
+    Result.Elems[3]  = 0.0f;
 
-    Result.Elems[4] = 0.0f;
-    Result.Elems[5] = 1.0f / tan_half_fovy;
-    Result.Elems[6] = 0.0f;
-    Result.Elems[7] = 0.0f;
+    Result.Elems[4]  = 0.0f;
+    Result.Elems[5]  = 1.0f / tan_half_fovy;
+    Result.Elems[6]  = 0.0f;
+    Result.Elems[7]  = 0.0f;
 
-    Result.Elems[8] = 0.0f;
-    Result.Elems[9] = 0.0f;
+    Result.Elems[8]  = 0.0f;
+    Result.Elems[9]  = 0.0f;
     Result.Elems[10] = -(far + near) / (far - near);
-    Result.Elems[11] = -2.0f * far * near / (far - near);;
+    Result.Elems[11] = -2.0f * far * near / (far - near);
 
     Result.Elems[12] = 0.0f;
     Result.Elems[13] = 0.0f;
