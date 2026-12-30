@@ -41,6 +41,7 @@ namespace Tilc::Game3D
 		Tilc::TVector3D<float> m_Position = { 0.0f, 0.0f, 0.0f };
 		Tilc::TVector3D<float> m_Right = { 1.0f, 0.0f, 0.0f };
 		Tilc::TVector3D<float> m_Up = { 0.0f, 1.0f, 0.0f };
+		Tilc::TVector3D<float> m_Target = { 0.0f, 0.0f, 0.0f };
 		Tilc::TMatrix4<float> m_ViewMatrix;
 		//Tilc::TQuaternion<float> m_Rotation;
 		glm::quat m_Rotation;

@@ -58,6 +58,7 @@ void Tilc::Game3D::TCamera::LookAt(const Tilc::TVector3D<float>& Target, const T
 	Tilc::TVector3D<float> B = -F;
 	m_Right = Tilc::CrossProduct(F, WorldUp).Normalize();
 	m_Up = Tilc::CrossProduct(m_Right, F).Normalize();
+	m_Target = Target;
 
 	float tx = -(m_Right.x * m_Position.x + m_Right.y * m_Position.y + m_Right.z * m_Position.z);
 	float ty = -(m_Up.x * m_Position.x + m_Up.y * m_Position.y + m_Up.z * m_Position.z);
