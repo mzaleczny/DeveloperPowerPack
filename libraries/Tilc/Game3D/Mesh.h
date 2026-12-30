@@ -127,6 +127,10 @@ namespace Tilc::Game3D
 
 		TMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline);
 		virtual ~TMesh();
+		inline void SetPipeline(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
+		{
+			m_Pipeline = Pipeline;
+		}
 		// InstancesCount = 0 means that we use normal render call
 		// InstancesCount > 0 menas that we use rednder instanced call
 		virtual void Render(GLenum DrawType, bool UseEBO = true, int InstancesCount = 0);
