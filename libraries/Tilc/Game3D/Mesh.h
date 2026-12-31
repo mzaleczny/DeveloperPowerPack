@@ -174,6 +174,9 @@ namespace Tilc::Game3D
 		void LoadUnitPlaneData();
 		void LoadUnitCubeData16();
 		void LoadUnitCubeData();
+		void LoadRectangularPlaneData(int NumCellsX, int NumCellsZ, int Stride, float HalfSizeX, float HalfSizeZ);
+		void LoadCircularPlaneData(int RadialSegments, int RingSegments, int Stride, float HalfSizeX, float HalfSizeZ);
+
 		GLuint AddExtraBuffer();
 		void FillBufferWithFloatVector(GLuint Buffer, const std::vector<float>& Data)
 		{

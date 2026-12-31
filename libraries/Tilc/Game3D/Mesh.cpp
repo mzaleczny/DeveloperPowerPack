@@ -322,6 +322,130 @@ void Tilc::Game3D::TMesh::LoadUnitCubeData()
 	});
 }
 
+void Tilc::Game3D::TMesh::LoadRectangularPlaneData(int NumCellsX, int NumCellsZ, int Stride, float HalfSizeX, float HalfSizeZ)
+{
+	m_VertexCount = (NumCellsX+1) * (NumCellsZ+1);
+	m_StrideElemsCount = Stride;
+	m_VertexData.clear();
+	m_VertexData.resize(m_VertexCount * Stride);
+	GLfloat* vertices = m_VertexData.data();
+	size_t count = 0;
+	for(int j = 0; j <= NumCellsZ; ++j)
+	{
+		for(int i = 0; i <= NumCellsX; ++i)
+		{
+			vertices[count] = ((static_cast<float>(i) / static_cast<float>(NumCellsX-1)) * 2 - 1) * HalfSizeX;
+			vertices[count+1] = 0;
+			vertices[count+2] = ((static_cast<float>(j) / static_cast<float>(NumCellsZ-1)) * 2 - 1) * HalfSizeZ;
+			count += Stride;
+		}
+	}
+
+	//wype<B3>nianie tablicy indeks<F3>w p<B3>aszczyzny
+	m_IndexData.clear();
+	m_IndexData.resize(NumCellsX * NumCellsZ * 2 * 3);
+	GLuint* id = m_IndexData.data();
+	for (int i = 0; i < NumCellsZ; ++i)
+	{
+		for (int j = 0; j < NumCellsX; ++j)
+		{
+			int i0 = i * (NumCellsX+1) + j;
+			int i1 = i0 + 1;
+			int i2 = i0 + (NumCellsX+1);
+			int i3 = i2 + 1;
+			if ((j + i) % 2)
+			{
+				*id++ = i0; *id++ = i2; *id++ = i1;
+				*id++ = i1; *id++ = i2; *id++ = i3;
+			}
+			else
+			{
+				*id++ = i0; *id++ = i2; *id++ = i3;
+				*id++ = i0; *id++ = i3; *id++ = i1;
+			}
+		}
+	}
+}
+
+void Tilc::Game3D::TMesh::LoadCircularPlaneData(int RadialSegments, int RingSegments, int Stride, float HalfSizeX, float HalfSizeZ)
+{
+	// Parametry okręgu (możesz też wynieść do constexpr)
+	const float radius = std::min(HalfSizeX, HalfSizeZ);
+
+	// Wierzchołki: środek (1) + RING_SEGMENTS * RADIAL_SEGMENTS na pierścieniach
+	m_VertexCount = 1 + RingSegments * RadialSegments;
+	m_StrideElemsCount = Stride;
+	m_VertexData.clear();
+	m_VertexData.resize(m_VertexCount * Stride);
+	GLfloat* v = m_VertexData.data();
+
+	// Wierzchołek 0: środek okręgu
+	v[0] = 0.0f;
+	v[1] = 0.0f;
+	v[2] = 0.0f;
+
+	int count = Stride;
+	for (int r = 1; r <= RingSegments; ++r)
+	{
+		const float t = static_cast<float>(r) / static_cast<float>(RingSegments);
+		const float currentRadius = t * radius;
+
+		for (int s = 0; s < RadialSegments; ++s)
+		{
+			const float angle = (static_cast<float>(s) / static_cast<float>(RadialSegments)) * 2.0f * 3.14159265f;
+			v[count] = std::cos(angle) * currentRadius;
+			v[count+1] = 0.0f;
+			v[count+2] = std::sin(angle) * currentRadius;
+			count += Stride;
+		}
+	}
+
+	// Indeksy:
+	// - pierwszy pierścień to wachlarz trójkątów wokół środka: RADIAL_SEGMENTS * 3
+	// - kolejne (RING_SEGMENTS - 1) pierścieni to quady (2 trójkąty): (RING_SEGMENTS - 1) * RADIAL_SEGMENTS * 6
+	m_IndexData.clear();
+	m_IndexData.reserve(RadialSegments * 3 + (RingSegments - 1) * RadialSegments * 6);
+
+	// 1. Trójkąty łączące środek (0) z pierwszym pierścieniem
+	for (int s = 0; s < RadialSegments; ++s)
+	{
+		const unsigned int next = (s + 1) % RadialSegments;
+		const unsigned int currRing = 1 + s;
+		const unsigned int nextRing = 1 + next;
+
+		m_IndexData.push_back(0);
+		m_IndexData.push_back(nextRing);
+		m_IndexData.push_back(currRing);
+	}
+
+	// 2. Pasy trójkątów między kolejnymi pierścieniami
+	for (int r = 1; r < RingSegments; ++r)
+	{
+		const unsigned int ringStart     = 1 + (r - 1) * RadialSegments;
+		const unsigned int nextRingStart = 1 + r * RadialSegments;
+
+		for (int s = 0; s < RadialSegments; ++s)
+		{
+			const unsigned int next = (s + 1) % RadialSegments;
+
+			const unsigned int i0 = ringStart + s;
+			const unsigned int i1 = ringStart + next;
+			const unsigned int i2 = nextRingStart + s;
+			const unsigned int i3 = nextRingStart + next;
+
+			// Pierwszy trójkąt
+			m_IndexData.push_back(i0);
+			m_IndexData.push_back(i1);
+			m_IndexData.push_back(i3);
+
+			// Drugi trójkąt
+			m_IndexData.push_back(i0);
+			m_IndexData.push_back(i3);
+			m_IndexData.push_back(i2);
+		}
+	}
+}
+
 GLuint Tilc::Game3D::TMesh::AddExtraBuffer()
 {
 	GLuint buf;
