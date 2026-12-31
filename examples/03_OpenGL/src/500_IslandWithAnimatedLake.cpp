@@ -396,6 +396,7 @@ void main()
 	TextContent->PushTextForRender16(-1.0f, 0.79f, "Press \"LMB+Drag\" to rotate lake", "MainFont", { 0x33, 0x33, 0x33, 255 });
 	TextContent->PushTextForRender16(-1.0f, 0.72f, "Press \"MMB+Drag\" to move forward/backward and left/right", "MainFont", { 0x33, 0x33, 0x33, 255 });
 	TextContent->PushTextForRender16(-1.0f, 0.65f, "Press \"PAGE_UP / PAGE_DOWN\" to increase/decrease wave amplitude", "MainFont", { 0x33, 0x33, 0x33, 255 });
+	TextContent->PushTextForRender16(-1.0f, 0.58f, "Press \"3 / 4\" to change shape to square mesh / circle mesh", "MainFont", { 0x33, 0x33, 0x33, 255 });
 	TextContent->UpdateVertexArraysAndVAO(true);
 
 	Music = new Tilc::Audio::TMusic(Tilc::GameObject->GetContext()->m_MixMixer, "./assets/sfx/Goblin Loop.ogg", true);
@@ -420,6 +421,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		{
 		case SDLK_B:
 			DrawBackground = !DrawBackground;
+/*
 			if (DrawBackground)
 			{
 				Music->Play(35.0f, -1);
@@ -428,6 +430,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 			{
 				Music->Stop(0);
 			}
+*/
 			break;
 		case SDLK_F:
 			FillWithColor = !FillWithColor;
@@ -445,6 +448,18 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		case SDLK_2:
 			Mesh->SetPipeline(PipelineWithCull);
 			MeshOutline->SetPipeline(PipelineWithCull);
+			break;
+		case SDLK_3:
+			Mesh->LoadRectangularPlaneData(NUM_X, NUM_Z, 3, HALF_SIZE_X, HALF_SIZE_Z);
+			Mesh->CreateVAOAndBuffers<float, GLuint>(Mesh->m_VertexCount);
+			MeshOutline->LoadRectangularPlaneData(NUM_X, NUM_Z, 3, HALF_SIZE_X, HALF_SIZE_Z);
+			MeshOutline->CreateVAOAndBuffers<float, GLuint>(Mesh->m_VertexCount);
+			break;
+		case SDLK_4:
+			Mesh->LoadCircularPlaneData(128, 40, 3, HALF_SIZE_X, HALF_SIZE_Z);
+			Mesh->CreateVAOAndBuffers<float, GLuint>(Mesh->m_VertexCount);
+			MeshOutline->LoadCircularPlaneData(128, 40, 3, HALF_SIZE_X, HALF_SIZE_Z);
+			MeshOutline->CreateVAOAndBuffers<float, GLuint>(Mesh->m_VertexCount);
 			break;
 		case SDLK_0:
 			Reset();
@@ -524,6 +539,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 
 	if (FillWithColor)
 	{
+		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		Mesh->m_Pipeline->Bind();
 		Mesh->m_Pipeline->SetMat4(Mesh->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, true);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "time", Tilc::GameObject->m_TotalElapsed / 1000000000.0f);
@@ -536,13 +552,14 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 
 	if (DrawOutline)
 	{
+		MeshOutline->SetWireframe(true);
 		MeshOutline->m_Pipeline->Bind();
 		MeshOutline->m_Pipeline->SetMat4(MeshOutline->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, true);
 		MeshOutline->m_Pipeline->SetFloat(MeshOutline->m_Pipeline->m_VertexShader, "time", Tilc::GameObject->m_TotalElapsed / 1000000000.0f);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "amplitude", amplitude);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "frequency", frequency);
 		MeshOutline->m_Pipeline->SetVec3(MeshOutline->m_Pipeline->m_VertexShader, "LineColor", 1.0f, 1.0f, 1.0f);
-		MeshOutline->Render(GL_LINES);
+		MeshOutline->Render(GL_TRIANGLES);
 		MeshOutline->m_Pipeline->Unbind();
 	}
 
@@ -631,276 +648,24 @@ TStaticMesh::TStaticMesh(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: Tilc::Game3D::TMesh(Pipeline)
 {
 	using VertexType = Tilc::Game3D::TVertexPos;
-
-	// Liczba quadów (prostokątnych komórek) na siatce: (NUM_X-1)*(NUM_Z-1)
-	// Liczba trójkątów składających się na te quady (prostokątnych komórek) na siatce: 2*(NUM_X-1)*(NUM_Z-1)
-	// Liczba indeksów dla trybu rysowania GL_TRIANGLES dla trójkątów składających się na te quady (prostokątnych komórek) na siatce: 3*2*(NUM_X-1)*(NUM_Z-1)
-
-	/*******************************************************************************************************************
-	// KWADRAT
-	int VertexCount = NUM_X * NUM_Z;
-	m_VertexData.ResizeForElems<VertexType>(VertexCount);
-	Tilc::Game3D::TVertexPos* v = &m_VertexData.VertexAt<VertexType>(0);
-	int count = 0;
-	for (int z = 0; z < NUM_Z; ++z)
-	{
-		for (int x = 0; x < NUM_X; ++x)
-		{
-			v[count].m_Position = {
-				((static_cast<float>(x)/static_cast<float>(NUM_X-1)) * 2 - 1) * HALF_SIZE_X,
-				0.0f,
-				((static_cast<float>(z)/static_cast<float>(NUM_Z-1)) * 2 - 1) * HALF_SIZE_Z,
-			};
-			//std::println("{}:  ({}, {}): ({}, {}, {})", count, x, z, v[count].m_Position.x, v[count].m_Position.y, v[count].m_Position.z);
-			++count;
-		}
-	}
-
-	int ind = 0;
-	m_IndexData.resize((NUM_X-1)*(NUM_Z-1)*2*3);
-	GLuint* id = m_IndexData.data();
-	for (int z = 0; z < NUM_Z - 1; ++z)
-	{
-		for (int x = 0; x < NUM_X - 1; ++x)
-		{
-			unsigned int topLeft     = z * NUM_X + x;
-			unsigned int topRight    = topLeft + 1;
-			unsigned int bottomLeft  = (z + 1) * NUM_X + x;
-			unsigned int bottomRight = bottomLeft + 1;
-
-			// Pierwszy trójkąt
-			*id++ = topLeft;
-			*id++ = bottomLeft;
-			*id++ = topRight;
-
-			// Drugi trójkąt
-			*id++ = topRight;
-			*id++ = bottomLeft;
-			*id++ = bottomRight;
-		}
-	}
-	*******************************************************************************************************************/
-
-	/*******************************************************************************************************************/
-	// KOŁO
-	/*******************************************************************************************************************/
-	// Parametry okręgu (możesz też wynieść do constexpr)
-	constexpr int RADIAL_SEGMENTS = 128; // liczba podziałów na obwodzie (jak NUM_X)
-	constexpr int RING_SEGMENTS   = 40; // liczba pierścieni od środka do brzegu (jak NUM_Z)
-	const float radius = std::min(HALF_SIZE_X, HALF_SIZE_Z);
-
-	// Wierzchołki: środek (1) + RING_SEGMENTS * RADIAL_SEGMENTS na pierścieniach
-	const int VertexCount = 1 + RING_SEGMENTS * RADIAL_SEGMENTS;
-	m_VertexData.ResizeForElems<VertexType>(VertexCount);
-	auto* v = &m_VertexData.VertexAt<VertexType>(0);
-
-	// Wierzchołek 0: środek okręgu
-	v[0].m_Position = { 0.0f, 0.0f, 0.0f };
-
-	int count = 1;
-	for (int r = 1; r <= RING_SEGMENTS; ++r)
-	{
-		const float t = static_cast<float>(r) / static_cast<float>(RING_SEGMENTS);
-		const float currentRadius = t * radius;
-
-		for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-		{
-			const float angle = (static_cast<float>(s) / static_cast<float>(RADIAL_SEGMENTS)) * 2.0f * 3.14159265f;
-			v[count].m_Position = {
-				std::cos(angle) * currentRadius,
-				0.0f,
-				std::sin(angle) * currentRadius
-			};
-			++count;
-		}
-	}
-
-	// Indeksy:
-	// - pierwszy pierścień to wachlarz trójkątów wokół środka: RADIAL_SEGMENTS * 3
-	// - kolejne (RING_SEGMENTS - 1) pierścieni to quady (2 trójkąty): (RING_SEGMENTS - 1) * RADIAL_SEGMENTS * 6
-	m_IndexData.clear();
-	m_IndexData.reserve(RADIAL_SEGMENTS * 3 + (RING_SEGMENTS - 1) * RADIAL_SEGMENTS * 6);
-
-	// 1. Trójkąty łączące środek (0) z pierwszym pierścieniem
-	for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-	{
-		const unsigned int next = (s + 1) % RADIAL_SEGMENTS;
-		const unsigned int currRing = 1 + s;
-		const unsigned int nextRing = 1 + next;
-
-		m_IndexData.push_back(0);
-		m_IndexData.push_back(nextRing);
-		m_IndexData.push_back(currRing);
-	}
-
-	// 2. Pasy trójkątów między kolejnymi pierścieniami
-	for (int r = 1; r < RING_SEGMENTS; ++r)
-	{
-		const unsigned int ringStart     = 1 + (r - 1) * RADIAL_SEGMENTS;
-		const unsigned int nextRingStart = 1 + r * RADIAL_SEGMENTS;
-
-		for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-		{
-			const unsigned int next = (s + 1) % RADIAL_SEGMENTS;
-
-			const unsigned int i0 = ringStart + s;
-			const unsigned int i1 = ringStart + next;
-			const unsigned int i2 = nextRingStart + s;
-			const unsigned int i3 = nextRingStart + next;
-
-			// Pierwszy trójkąt
-			m_IndexData.push_back(i0);
-			m_IndexData.push_back(i1);
-			m_IndexData.push_back(i3);
-
-			// Drugi trójkąt
-			m_IndexData.push_back(i0);
-			m_IndexData.push_back(i3);
-			m_IndexData.push_back(i2);
-		}
-	}
-
-	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), offsetof(Tilc::Game3D::TVertexPosColor, m_Position) / sizeof(v->m_Position.x) });
-	SetStrideElemsCount(3);
-	CreateVAOAndBuffers<float, GLuint>(VertexCount);
+	int Stride = 3;
+	//LoadRectangularPlaneData(NUM_X, NUM_Z, Stride, HALF_SIZE_X, HALF_SIZE_Z);
+	LoadCircularPlaneData(128, 40, Stride, HALF_SIZE_X, HALF_SIZE_Z);
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	SetStrideElemsCount(Stride);
+	CreateVAOAndBuffers<float, GLuint>(m_VertexCount);
 }
 
 TStaticMeshOutline::TStaticMeshOutline(Tilc::Game3D::OpenGL::TPipeline* Pipeline)
 	: Tilc::Game3D::TMesh(Pipeline)
 {
 	using VertexType = Tilc::Game3D::TVertexPos;
-
-	// Liczba quadów (prostokątnych komórek) na siatce: (NUM_X-1)*(NUM_Z-1)
-	// Liczba trójkątów składających się na te quady (prostokątnych komórek) na siatce: 2*(NUM_X-1)*(NUM_Z-1)
-	// Liczba indeksów dla trybu rysowania GL_TRIANGLES dla trójkątów składających się na te quady (prostokątnych komórek) na siatce: 3*2*(NUM_X-1)*(NUM_Z-1)
-
-	/*******************************************************************************************************************
-	// KWADRAT
-	int VertexCount = NUM_X * NUM_Z;
-	m_VertexData.ResizeForElems<VertexType>(VertexCount);
-	Tilc::Game3D::TVertexPos* v = &m_VertexData.VertexAt<VertexType>(0);
-	int count = 0;
-	for (int z = 0; z < NUM_Z; ++z)
-	{
-		for (int x = 0; x < NUM_X; ++x)
-		{
-			v[count].m_Position = {
-				((static_cast<float>(x)/static_cast<float>(NUM_X-1)) * 2 - 1) * HALF_SIZE_X,
-				0.0f,
-				((static_cast<float>(z)/static_cast<float>(NUM_Z-1)) * 2 - 1) * HALF_SIZE_Z,
-			};
-			//std::println("{}:  ({}, {}): ({}, {}, {})", count, x, z, v[count].m_Position.x, v[count].m_Position.y, v[count].m_Position.z);
-			++count;
-		}
-	}
-
-	int ind = 0;
-	m_IndexData.resize((NUM_X-1)*(NUM_Z-1)*2*3);
-	GLuint* id = m_IndexData.data();
-	for (int z = 0; z < NUM_Z - 1; ++z)
-	{
-		for (int x = 0; x < NUM_X - 1; ++x)
-		{
-			unsigned int topLeft     = z * NUM_X + x;
-			unsigned int topRight    = topLeft + 1;
-			unsigned int bottomLeft  = (z + 1) * NUM_X + x;
-			unsigned int bottomRight = bottomLeft + 1;
-
-			// Pierwszy trójkąt
-			*id++ = topLeft;
-			*id++ = bottomLeft;
-			*id++ = topRight;
-
-			// Drugi trójkąt
-			*id++ = topRight;
-			*id++ = bottomLeft;
-			*id++ = bottomRight;
-		}
-	}
-	*******************************************************************************************************************/
-
-	/*******************************************************************************************************************/
-	// KOŁO
-	/*******************************************************************************************************************/
-// Parametry okręgu (możesz też wynieść do constexpr)
-	constexpr int RADIAL_SEGMENTS = 128; // liczba podziałów na obwodzie (jak NUM_X)
-	constexpr int RING_SEGMENTS   = 40; // liczba pierścieni od środka do brzegu (jak NUM_Z)
-	const float radius = std::min(HALF_SIZE_X, HALF_SIZE_Z);
-
-	// Wierzchołki: środek (1) + RING_SEGMENTS * RADIAL_SEGMENTS na pierścieniach
-	const int VertexCount = 1 + RING_SEGMENTS * RADIAL_SEGMENTS;
-	m_VertexData.ResizeForElems<VertexType>(VertexCount);
-	auto* v = &m_VertexData.VertexAt<VertexType>(0);
-
-	// Wierzchołek 0: środek okręgu
-	v[0].m_Position = { 0.0f, 0.0f, 0.0f };
-
-	int count = 1;
-	for (int r = 1; r <= RING_SEGMENTS; ++r)
-	{
-		const float t = static_cast<float>(r) / static_cast<float>(RING_SEGMENTS);
-		const float currentRadius = t * radius;
-
-		for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-		{
-			const float angle = (static_cast<float>(s) / static_cast<float>(RADIAL_SEGMENTS)) * 2.0f * 3.14159265f;
-			v[count].m_Position = {
-				std::cos(angle) * currentRadius,
-				0.0f,
-				std::sin(angle) * currentRadius
-			};
-			++count;
-		}
-	}
-
-	// Indeksy:
-	// - pierwszy pierścień to wachlarz trójkątów wokół środka: RADIAL_SEGMENTS * 3
-	// - kolejne (RING_SEGMENTS - 1) pierścieni to quady (2 trójkąty): (RING_SEGMENTS - 1) * RADIAL_SEGMENTS * 6
-	m_IndexData.clear();
-	m_IndexData.reserve(RADIAL_SEGMENTS * 3 + (RING_SEGMENTS - 1) * RADIAL_SEGMENTS * 6);
-
-	// 1. Trójkąty łączące środek (0) z pierwszym pierścieniem
-	for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-	{
-		const unsigned int next = (s + 1) % RADIAL_SEGMENTS;
-		const unsigned int currRing = 1 + s;
-		const unsigned int nextRing = 1 + next;
-
-		m_IndexData.push_back(0);
-		m_IndexData.push_back(nextRing);
-		m_IndexData.push_back(currRing);
-	}
-
-	// 2. Pasy trójkątów między kolejnymi pierścieniami
-	for (int r = 1; r < RING_SEGMENTS; ++r)
-	{
-		const unsigned int ringStart     = 1 + (r - 1) * RADIAL_SEGMENTS;
-		const unsigned int nextRingStart = 1 + r * RADIAL_SEGMENTS;
-
-		for (int s = 0; s < RADIAL_SEGMENTS; ++s)
-		{
-			const unsigned int next = (s + 1) % RADIAL_SEGMENTS;
-
-			const unsigned int i0 = ringStart + s;
-			const unsigned int i1 = ringStart + next;
-			const unsigned int i2 = nextRingStart + s;
-			const unsigned int i3 = nextRingStart + next;
-
-			// Pierwszy trójkąt
-			m_IndexData.push_back(i0);
-			m_IndexData.push_back(i1);
-			m_IndexData.push_back(i3);
-
-			// Drugi trójkąt
-			m_IndexData.push_back(i0);
-			m_IndexData.push_back(i3);
-			m_IndexData.push_back(i2);
-		}
-	}
-
-	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), offsetof(Tilc::Game3D::TVertexPosColor, m_Position) / sizeof(v->m_Position.x) });
-	SetStrideElemsCount(3);
-	CreateVAOAndBuffers<float, GLuint>(VertexCount);
+	int Stride = 3;
+	//LoadRectangularPlaneData(NUM_X, NUM_Z, Stride, HALF_SIZE_X, HALF_SIZE_Z);
+	LoadCircularPlaneData(128, 40, Stride, HALF_SIZE_X, HALF_SIZE_Z);
+	m_VertexComponents.push_back({ Tilc::Game3D::EVertexComponent::EVC_Position, 3, glGetAttribLocation(Pipeline->m_VertexShader, "VertexPos"), 0 });
+	SetStrideElemsCount(Stride);
+	CreateVAOAndBuffers<float, GLuint>(m_VertexCount);
 }
 
 
