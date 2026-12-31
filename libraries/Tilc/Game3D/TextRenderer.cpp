@@ -108,7 +108,7 @@ void Tilc::Game3D::TTextRenderer::Render(GLenum DrawType, bool UseEBO, int Insta
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    Tilc::TMatrix4<float> ModelMatrix = Tilc::TMatrix4<float>(1.0f);
+    Tilc::TMatrix4<float> ModelMatrix = Tilc::TMatrix4<float>(true);
     Tilc::TMatrix4<float> ViewMatrix = Tilc::LookAtRH(
         Tilc::TVector3D<float>(0.0f, 0.0f, 6.0f),
         Tilc::TVector3D<float>(0.0f, 0.0f, 0.0f),

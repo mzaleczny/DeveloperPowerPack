@@ -61,7 +61,15 @@ void main()
 {
 	gl_Position = vec4(VertexPos.x, VertexPos.y, VertexPos.z, 1);
 })",
-		"#version 450 core\nuniform vec4 OurColor;\nout vec4 FragColor;\nvoid main() { FragColor = OurColor; }",
+		R"(
+#version 450 core
+uniform vec4 OurColor;
+out vec4 FragColor;
+void main()
+{
+	FragColor = OurColor;
+})",
+
 		""
 	);
 	if (!Pipeline)
@@ -69,7 +77,7 @@ void main()
 		SDL_Log("Error: Unable to create Pipeline\n");
 		return SDL_APP_FAILURE;
 	}
-	Pipeline->AddUniform("OurColor");
+	Pipeline->AddUniform(Pipeline->m_FragmentShader, "OurColor");
 
 	Mesh = new TStaticMesh(Pipeline);
 	if (!Mesh)

@@ -539,7 +539,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	{
 		glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		Mesh->m_Pipeline->Bind();
-		Mesh->m_Pipeline->SetMat4(Mesh->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, true);
+		Mesh->m_Pipeline->SetMat4(Mesh->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, false);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "time", Tilc::GameObject->m_TotalElapsed / 1000000000.0f);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "amplitude", amplitude);
 		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "frequency", frequency);
@@ -552,7 +552,7 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	{
 		MeshOutline->SetWireframe(true);
 		MeshOutline->m_Pipeline->Bind();
-		MeshOutline->m_Pipeline->SetMat4(MeshOutline->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, true);
+		MeshOutline->m_Pipeline->SetMat4(MeshOutline->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, false);
 		MeshOutline->m_Pipeline->SetFloat(MeshOutline->m_Pipeline->m_VertexShader, "time", Tilc::GameObject->m_TotalElapsed / 1000000000.0f);
 		MeshOutline->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "amplitude", amplitude);
 		MeshOutline->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "frequency", frequency);

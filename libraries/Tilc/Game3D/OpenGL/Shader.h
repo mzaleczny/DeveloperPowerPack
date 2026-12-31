@@ -236,7 +236,7 @@ namespace Tilc::Game3D::OpenGL
             glProgramUniformMatrix2fv(Shader, m_UniformLocations[Shader][name], 1, GL_FALSE, &mat[0][0]);
 #endif
         }
-        void SetMat2(GLuint Shader, const std::string& name, const float* mat, bool Transpose = true)
+        void SetMat2(GLuint Shader, const std::string& name, const float* mat, bool Transpose = false)
         {
 #if FORCE_OPENGL_ES == 1
             glUseProgram(Shader);
@@ -255,7 +255,7 @@ namespace Tilc::Game3D::OpenGL
             glProgramUniformMatrix3fv(Shader, m_UniformLocations[Shader][name], 1, GL_FALSE, &mat[0][0]);
 #endif
         }
-        void SetMat3(GLuint Shader, const std::string& name, const float* mat, bool Transpose = true)
+        void SetMat3(GLuint Shader, const std::string& name, const float* mat, bool Transpose = false)
         {
 #if FORCE_OPENGL_ES == 1
             glUseProgram(Shader);
@@ -274,7 +274,7 @@ namespace Tilc::Game3D::OpenGL
             glProgramUniformMatrix4fv(Shader, m_UniformLocations[Shader][name], 1, GL_FALSE, &mat[0][0]);
 #endif
         }
-        void SetMat4(GLuint Shader, const std::string& name, const float* mat, bool Transpose = true)
+        void SetMat4(GLuint Shader, const std::string& name, const float* mat, bool Transpose = false)
         {
 #if FORCE_OPENGL_ES == 1
             glUseProgram(Shader);
@@ -283,7 +283,7 @@ namespace Tilc::Game3D::OpenGL
             glProgramUniformMatrix4fv(Shader, m_UniformLocations[Shader][name], 1, Transpose, mat);
 #endif
         }
-        void SetMat4Array(GLuint Shader, const std::string& name, const float* mat, int count, bool Transpose = true)
+        void SetMat4Array(GLuint Shader, const std::string& name, const float* mat, int count, bool Transpose = false)
         {
 #if FORCE_OPENGL_ES == 1
             glUseProgram(Shader);
