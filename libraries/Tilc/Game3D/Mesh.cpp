@@ -130,10 +130,10 @@ void Tilc::Game3D::TMesh::LoadUnitPlaneData16()
 	// m_VertexData already ensures it but we convert it to 2 bytes half float, so padding added below ensures 4 byte alignment in half float buffer
 	// DATA: Position, Color, TexCoords, Normal
 	m_VertexData.assign({
-		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-		0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-		0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
-		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
+		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
 	});
 	m_VertexData16.resize(m_VertexData.size());
 	for (size_t i = 0u; i < m_VertexData.size(); ++i)
@@ -161,10 +161,10 @@ void Tilc::Game3D::TMesh::LoadUnitPlaneData()
     // m_VertexData already ensures it but we convert it to 2 bytes half float, so padding added below ensures 4 byte alignment in half float buffer
     // DATA: Position, Color, TexCoords, Normal
     m_VertexData.assign({
-        -0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-        0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-        0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
-        -0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+        -0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+        0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+        0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
+        -0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
     });
 
     m_IndexData.assign({
@@ -187,35 +187,35 @@ void Tilc::Game3D::TMesh::LoadUnitCubeData16()
 	// DATA: Position, Color, TexCoords, Normal
 	m_VertexData.assign({
 		// front
-		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-		0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
-		0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
-		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, 1.0f,		Padding,
+		0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
+		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, 1.0f,		Padding,
 		// right
-		0.5f, 0.5f, 0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	0.f, 1.f,		1.0f, 0.0f, 0.0f,		Padding,
-		0.5f, 0.5f, -0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	1.f, 1.f,		1.0f, 0.0f, 0.0f,		Padding,
-		0.5f, -0.5f, -0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	1.f, 0.f,		1.0f, 0.0f, 0.0f,		Padding,
-		0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	0.f, 0.f,		1.0f, 0.0f, 0.0f,		Padding,
+		0.5f, 0.5f, 0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	0.f, 0.f,		1.0f, 0.0f, 0.0f,		Padding,
+		0.5f, 0.5f, -0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	1.f, 0.f,		1.0f, 0.0f, 0.0f,		Padding,
+		0.5f, -0.5f, -0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	1.f, 1.f,		1.0f, 0.0f, 0.0f,		Padding,
+		0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 0.f,		Padding,	0.f, 1.f,		1.0f, 0.0f, 0.0f,		Padding,
 		//top
-		-0.5f, 0.5f, -0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	0.f, 1.f,		0.0f, 1.0f, 0.0f,		Padding,
-		0.5f, 0.5f, -0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	1.f, 1.f,		0.0f, 1.0f, 0.0f,		Padding,
-		0.5f, 0.5f, 0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	1.f, 0.f,		0.0f, 1.0f, 0.0f,		Padding,
-		-0.5f, 0.5f, 0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	0.f, 0.f,		0.0f, 1.0f, 0.0f,		Padding,
+		-0.5f, 0.5f, -0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	0.f, 0.f,		0.0f, 1.0f, 0.0f,		Padding,
+		0.5f, 0.5f, -0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	1.f, 0.f,		0.0f, 1.0f, 0.0f,		Padding,
+		0.5f, 0.5f, 0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	1.f, 1.f,		0.0f, 1.0f, 0.0f,		Padding,
+		-0.5f, 0.5f, 0.5f,		Padding,	0.f, 0.f, 1.f,		Padding,	0.f, 1.f,		0.0f, 1.0f, 0.0f,		Padding,
 		// back
-		-0.5f, 0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, -1.0f,		Padding,
-		0.5f, 0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, -1.0f,		Padding,
-		0.5f, -0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, -1.0f,		Padding,
-		-0.5f, -0.5f, -0.5f,	Padding,	1.f, 1.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, -1.0f,		Padding,
+		-0.5f, 0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	1.f, 0.f,		0.0f, 0.0f, -1.0f,		Padding,
+		0.5f, 0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	0.f, 0.f,		0.0f, 0.0f, -1.0f,		Padding,
+		0.5f, -0.5f, -0.5f,		Padding,	1.f, 1.f, 0.f,		Padding,	0.f, 1.f,		0.0f, 0.0f, -1.0f,		Padding,
+		-0.5f, -0.5f, -0.5f,	Padding,	1.f, 1.f, 0.f,		Padding,	1.f, 1.f,		0.0f, 0.0f, -1.0f,		Padding,
 		// left
-		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	1.f, 1.f,		-1.0f, 0.0f, 0.0f,		Padding,
-		-0.5f, 0.5f, -0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	0.f, 1.f,		-1.0f, 0.0f, 0.0f,		Padding,
-		-0.5f, -0.5f, -0.5f,	Padding,	1.f, 0.f, 1.f,		Padding,	0.f, 0.f,		-1.0f, 0.0f, 0.0f,		Padding,
-		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	1.f, 0.f,		-1.0f, 0.0f, 0.0f,		Padding,
+		-0.5f, 0.5f, 0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	1.f, 0.f,		-1.0f, 0.0f, 0.0f,		Padding,
+		-0.5f, 0.5f, -0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	0.f, 0.f,		-1.0f, 0.0f, 0.0f,		Padding,
+		-0.5f, -0.5f, -0.5f,	Padding,	1.f, 0.f, 1.f,		Padding,	0.f, 1.f,		-1.0f, 0.0f, 0.0f,		Padding,
+		-0.5f, -0.5f, 0.5f,		Padding,	1.f, 0.f, 1.f,		Padding,	1.f, 1.f,		-1.0f, 0.0f, 0.0f,		Padding,
 		//bottom
-		-0.5f, -0.5f, -0.5f,	Padding,	0.f, 1.f, 1.f,		Padding,	0.f, 1.f,		0.0f, -1.0f, 1.0f,		Padding,
-		0.5f, -0.5f, -0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	1.f, 1.f,		0.0f, -1.0f, 1.0f,		Padding,
-		0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	1.f, 0.f,		0.0f, -1.0f, 1.0f,		Padding,
-		-0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	0.f, 0.f,		0.0f, -1.0f, 1.0f,		Padding
+		-0.5f, -0.5f, -0.5f,	Padding,	0.f, 1.f, 1.f,		Padding,	0.f, 0.f,		0.0f, -1.0f, 1.0f,		Padding,
+		0.5f, -0.5f, -0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	1.f, 0.f,		0.0f, -1.0f, 1.0f,		Padding,
+		0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	1.f, 1.f,		0.0f, -1.0f, 1.0f,		Padding,
+		-0.5f, -0.5f, 0.5f,		Padding,	0.f, 1.f, 1.f,		Padding,	0.f, 1.f,		0.0f, -1.0f, 1.0f,		Padding
 		});
 	m_VertexData16.resize(m_VertexData.size());
 	for (size_t i = 0u; i < m_VertexData.size(); ++i)
@@ -260,35 +260,35 @@ void Tilc::Game3D::TMesh::LoadUnitCubeData()
 	// DATA: Position, Color, TexCoords, Normal
 	m_VertexData.assign({
 		// front
-		-0.5f, 0.5f, 0.5f,		1.f, 0.f, 0.f,		0.f, 1.f,		0.0f, 0.0f, 1.0f,
-		0.5f, 0.5f, 0.5f,		1.f, 0.f, 0.f,		1.f, 1.f,		0.0f, 0.0f, 1.0f,
-		0.5f, -0.5f, 0.5f,		1.f, 0.f, 0.f,		1.f, 0.f,		0.0f, 0.0f, 1.0f,
-		-0.5f, -0.5f, 0.5f,		1.f, 0.f, 0.f,		0.f, 0.f,		0.0f, 0.0f, 1.0f,
+		-0.5f, 0.5f, 0.5f,		1.f, 0.f, 0.f,		0.f, 0.f,		0.0f, 0.0f, 1.0f,
+		0.5f, 0.5f, 0.5f,		1.f, 0.f, 0.f,		1.f, 0.f,		0.0f, 0.0f, 1.0f,
+		0.5f, -0.5f, 0.5f,		1.f, 0.f, 0.f,		1.f, 1.f,		0.0f, 0.0f, 1.0f,
+		-0.5f, -0.5f, 0.5f,		1.f, 0.f, 0.f,		0.f, 1.f,		0.0f, 0.0f, 1.0f,
 		// right
-		0.5f, 0.5f, 0.5f,		0.f, 1.f, 0.f,		0.f, 1.f,		1.0f, 0.0f, 0.0f,
-		0.5f, 0.5f, -0.5f,		0.f, 1.f, 0.f,		1.f, 1.f,		1.0f, 0.0f, 0.0f,
-		0.5f, -0.5f, -0.5f,		0.f, 1.f, 0.f,		1.f, 0.f,		1.0f, 0.0f, 0.0f,
-		0.5f, -0.5f, 0.5f,		0.f, 1.f, 0.f,		0.f, 0.f,		1.0f, 0.0f, 0.0f,
+		0.5f, 0.5f, 0.5f,		0.f, 1.f, 0.f,		0.f, 0.f,		1.0f, 0.0f, 0.0f,
+		0.5f, 0.5f, -0.5f,		0.f, 1.f, 0.f,		1.f, 0.f,		1.0f, 0.0f, 0.0f,
+		0.5f, -0.5f, -0.5f,		0.f, 1.f, 0.f,		1.f, 1.f,		1.0f, 0.0f, 0.0f,
+		0.5f, -0.5f, 0.5f,		0.f, 1.f, 0.f,		0.f, 1.f,		1.0f, 0.0f, 0.0f,
 		//top
-		-0.5f, 0.5f, -0.5f,		0.f, 0.f, 1.f,		0.f, 1.f,		0.0f, 1.0f, 0.0f,
-		0.5f, 0.5f, -0.5f,		0.f, 0.f, 1.f,		1.f, 1.f,		0.0f, 1.0f, 0.0f,
-		0.5f, 0.5f, 0.5f,		0.f, 0.f, 1.f,		1.f, 0.f,		0.0f, 1.0f, 0.0f,
-		-0.5f, 0.5f, 0.5f,		0.f, 0.f, 1.f,		0.f, 0.f,		0.0f, 1.0f, 0.0f,
+		-0.5f, 0.5f, -0.5f,		0.f, 0.f, 1.f,		0.f, 0.f,		0.0f, 1.0f, 0.0f,
+		0.5f, 0.5f, -0.5f,		0.f, 0.f, 1.f,		1.f, 0.f,		0.0f, 1.0f, 0.0f,
+		0.5f, 0.5f, 0.5f,		0.f, 0.f, 1.f,		1.f, 1.f,		0.0f, 1.0f, 0.0f,
+		-0.5f, 0.5f, 0.5f,		0.f, 0.f, 1.f,		0.f, 1.f,		0.0f, 1.0f, 0.0f,
 		// back
-		-0.5f, 0.5f, -0.5f,		1.f, 1.f, 0.f,		1.f, 1.f,		0.0f, 0.0f, -1.0f,
-		0.5f, 0.5f, -0.5f,		1.f, 1.f, 0.f,		0.f, 1.f,		0.0f, 0.0f, -1.0f,
-		0.5f, -0.5f, -0.5f,		1.f, 1.f, 0.f,		0.f, 0.f,		0.0f, 0.0f, -1.0f,
-		-0.5f, -0.5f, -0.5f,	1.f, 1.f, 0.f,		1.f, 0.f,		0.0f, 0.0f, -1.0f,
+		-0.5f, 0.5f, -0.5f,		1.f, 1.f, 0.f,		1.f, 0.f,		0.0f, 0.0f, -1.0f,
+		0.5f, 0.5f, -0.5f,		1.f, 1.f, 0.f,		0.f, 0.f,		0.0f, 0.0f, -1.0f,
+		0.5f, -0.5f, -0.5f,		1.f, 1.f, 0.f,		0.f, 1.f,		0.0f, 0.0f, -1.0f,
+		-0.5f, -0.5f, -0.5f,	1.f, 1.f, 0.f,		1.f, 1.f,		0.0f, 0.0f, -1.0f,
 		// left
-		-0.5f, 0.5f, 0.5f,		1.f, 0.f, 1.f,		1.f, 1.f,		-1.0f, 0.0f, 0.0f,
-		-0.5f, 0.5f, -0.5f,		1.f, 0.f, 1.f,		0.f, 1.f,		-1.0f, 0.0f, 0.0f,
-		-0.5f, -0.5f, -0.5f,	1.f, 0.f, 1.f,		0.f, 0.f,		-1.0f, 0.0f, 0.0f,
-		-0.5f, -0.5f, 0.5f,		1.f, 0.f, 1.f,		1.f, 0.f,		-1.0f, 0.0f, 0.0f,
+		-0.5f, 0.5f, 0.5f,		1.f, 0.f, 1.f,		1.f, 0.f,		-1.0f, 0.0f, 0.0f,
+		-0.5f, 0.5f, -0.5f,		1.f, 0.f, 1.f,		0.f, 0.f,		-1.0f, 0.0f, 0.0f,
+		-0.5f, -0.5f, -0.5f,	1.f, 0.f, 1.f,		0.f, 1.f,		-1.0f, 0.0f, 0.0f,
+		-0.5f, -0.5f, 0.5f,		1.f, 0.f, 1.f,		1.f, 1.f,		-1.0f, 0.0f, 0.0f,
 		//bottom
-		-0.5f, -0.5f, -0.5f,	0.f, 1.f, 1.f,		0.f, 1.f,		0.0f, -1.0f, 1.0f,
-		0.5f, -0.5f, -0.5f,		0.f, 1.f, 1.f,		1.f, 1.f,		0.0f, -1.0f, 1.0f,
-		0.5f, -0.5f, 0.5f,		0.f, 1.f, 1.f,		1.f, 0.f,		0.0f, -1.0f, 1.0f,
-		-0.5f, -0.5f, 0.5f,		0.f, 1.f, 1.f,		0.f, 0.f,		0.0f, -1.0f, 1.0f
+		-0.5f, -0.5f, -0.5f,	0.f, 1.f, 1.f,		0.f, 0.f,		0.0f, -1.0f, 1.0f,
+		0.5f, -0.5f, -0.5f,		0.f, 1.f, 1.f,		1.f, 0.f,		0.0f, -1.0f, 1.0f,
+		0.5f, -0.5f, 0.5f,		0.f, 1.f, 1.f,		1.f, 1.f,		0.0f, -1.0f, 1.0f,
+		-0.5f, -0.5f, 0.5f,		0.f, 1.f, 1.f,		0.f, 1.f,		0.0f, -1.0f, 1.0f
 		});
 
 	m_IndexData.assign({
