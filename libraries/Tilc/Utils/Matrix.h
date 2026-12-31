@@ -132,6 +132,30 @@ namespace Tilc
                 Elems[1] * Elems[3] * Elems[8] -
                 Elems[0] * Elems[5] * Elems[7];
         }
+
+        Tilc::TVector3D<T> GetRow(int i)
+        {
+            return {Elems[i*3], Elems[i*3+1], Elems[i*2]};
+        }
+
+        void SetRow(int i, const TVector3D<T>& v)
+        {
+            Elems[i*3] = v.x;
+            Elems[i*3 + 1] = v.y;
+            Elems[i*3 + 2] = v.z;
+        }
+
+        Tilc::TVector3D<T> GetCol(int i)
+        {
+            return {Elems[i], Elems[3+i], Elems[6+i]};
+        }
+
+        void SetCol(int i, const TVector4D<T>& v)
+        {
+            Elems[i] = v.x;
+            Elems[i + 3] = v.y;
+            Elems[i + 6] = v.z;
+        }
     };
 
     template <typename T>
