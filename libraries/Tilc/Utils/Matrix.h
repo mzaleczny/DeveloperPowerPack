@@ -117,10 +117,24 @@ namespace Tilc
             e33 = e31 * Mat.e13 + e32 * Mat.e23 + e33 * Mat.e33;
         }
 
-        // returns idx row
-        T* operator[](int idx)
+        float& operator()(int i, int j)
         {
-            return &Elems[idx * 3];
+            return Elems[i * 3 + j];
+        }
+
+        const float& operator()(int i, int j) const
+        {
+            return Elems[i * 3 + j];
+        }
+
+        TVector3D<T>& operator[](int j)
+        {
+            return TVector3D<T>(Elems[j], Elems[j+3], Elems[j+6]);
+        }
+
+        const TVector3D<T>& operator[](int j) const
+        {
+            return TVector3D<T>(Elems[j], Elems[j+3], Elems[j+6]);
         }
 
         T Det()
@@ -294,10 +308,24 @@ namespace Tilc
             return *this;
         }
 
-        // returns idx row
-        T* operator[](int idx)
+        float& operator()(int i, int j)
         {
-            return &Elems[idx * 4];
+            return Elems[i * 4 + j];
+        }
+
+        const float& operator()(int i, int j) const
+        {
+            return Elems[i * 4 + j];
+        }
+
+        TVector4D<T>& operator[](int j)
+        {
+            return TVector4D<T>(Elems[j], Elems[j+4], Elems[j+8], Elems[j+12]);
+        }
+
+        const TVector4D<T>& operator[](int j) const
+        {
+            return TVector4D<T>(Elems[j], Elems[j+4], Elems[j+8], Elems[j+12]);
         }
 
         TMatrix3<T> ToMat3()
