@@ -103,6 +103,15 @@ namespace Tilc
             };
         }
 
+        TVector3D<T> operator*(const TVector3D<T>& v) const
+        {
+            return {
+                e11 * v.x + e12 * v.y + e13 * v.z,
+                e21 * v.x + e22 * v.y + e23 * v.z,
+                e31 * v.x + e32 * v.y + e33 * v.z
+            };
+        }
+
         TMatrix3<T> operator*(const TMatrix3<T>& Mat) const
         {
             return {
@@ -294,6 +303,16 @@ namespace Tilc
                 e21 * v, e22 * v, e23 * v, e24 * v,
                 e31 * v, e32 * v, e33 * v, e34 * v,
                 e41 * v, e42 * v, e43 * v, e44 * v,
+            };
+        }
+
+        TVector4D<T> operator*(const TVector4D<T>& v) const
+        {
+            return {
+                e11 * v.x + e12 * v.y + e13 * v.z + e14 * v.w,
+                e21 * v.x + e22 * v.y + e23 * v.z + e24 * v.w,
+                e31 * v.x + e32 * v.y + e33 * v.z + e34 * v.w,
+                e41 * v.x + e42 * v.y + e43 * v.z + e44 * v.w
             };
         }
 
