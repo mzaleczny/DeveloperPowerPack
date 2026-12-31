@@ -42,6 +42,7 @@ Tilc::TVector3D<float> CameraUp{0.0f, 1.0f, 0.0f};
 Tilc::TVector3D<float> CameraTarget{0.0f, 0.0f, 0.0f};
 float AlphaX = 0.0f;
 float AlphaY = 0.0f;
+float AlphaZ = 0.0f;
 bool FillWithColor = false;
 bool DrawOutline = true;
 bool DrawBackground = true;
@@ -421,16 +422,6 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		{
 		case SDLK_B:
 			DrawBackground = !DrawBackground;
-/*
-			if (DrawBackground)
-			{
-				Music->Play(35.0f, -1);
-			}
-			else
-			{
-				Music->Stop(0);
-			}
-*/
 			break;
 		case SDLK_F:
 			FillWithColor = !FillWithColor;
@@ -509,7 +500,7 @@ SDL_AppResult SDL_AppEvent(void* appstate, SDL_Event* event)
 		else if (ButtonPressed == 1)
 		{
 			// Ruch w poziomie (X) obraca wokół osi Y, ruch w pionie (Y) wokół osi X
-			AlphaY += event->motion.xrel * RotationSensitivity;
+			AlphaZ += event->motion.xrel * RotationSensitivity;
 			AlphaX += event->motion.yrel * RotationSensitivity;
 		}
 		oldX = event->button.x;
@@ -531,9 +522,18 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 	glClearColor(0.3f, 0.3f, 0.3f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	Tilc::TMatrix4<GLfloat> Model(true);
-	Model = Tilc::RotateAroundYAxis(Model, -AlphaY);
-	Model = Tilc::RotateAroundXAxis(Model, -AlphaX);
+
+	Tilc::TMatrix4<GLfloat> RotX(true);
+	RotX = Tilc::RotateAroundXAxis(RotX, -AlphaX);
+
+	Tilc::TMatrix4<GLfloat> RotY(true);
+	RotY = Tilc::RotateAroundYAxis(RotY, -AlphaY);
+
+	Tilc::TMatrix4<GLfloat> RotZ(true);
+	RotZ = Tilc::RotateAroundZAxis(RotZ, AlphaZ);
+
+	Tilc::TMatrix4<GLfloat> Model = RotZ * RotX;
+
 	Cam = Tilc::GameObject->GetCurrentCamera();
 	Tilc::TMatrix4<GLfloat> MVP = P * Cam->m_ViewMatrix * Model;
 
