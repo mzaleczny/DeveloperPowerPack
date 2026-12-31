@@ -94,6 +94,15 @@ namespace Tilc
             };
         }
 
+        TMatrix3<T> operator*(float v)
+        {
+            return {
+                e11 * v, e12 * v, e13 * v,
+                e21 * v, e22 * v, e23 * v,
+                e31 * v, e32 * v, e33 * v
+            };
+        }
+
         TMatrix3<T> operator*(const TMatrix3<T>& Mat) const
         {
             return {
@@ -275,6 +284,16 @@ namespace Tilc
                 e21 - Mat.e21, e22 - Mat.e22, e23 - Mat.e23, e24 - Mat.e24,
                 e31 - Mat.e31, e32 - Mat.e32, e33 - Mat.e33, e34 - Mat.e34,
                 e41 - Mat.e41, e42 - Mat.e42, e43 - Mat.e43, e44 - Mat.e44,
+            };
+        }
+
+        TMatrix4<T> operator*(float v)
+        {
+            return {
+                e11 * v, e12 * v, e13 * v, e14 * v,
+                e21 * v, e22 * v, e23 * v, e24 * v,
+                e31 * v, e32 * v, e33 * v, e34 * v,
+                e41 * v, e42 * v, e43 * v, e44 * v,
             };
         }
 
