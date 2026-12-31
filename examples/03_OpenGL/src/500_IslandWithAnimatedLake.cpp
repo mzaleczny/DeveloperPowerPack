@@ -343,13 +343,11 @@ void main()
 
 		""
 	);
-	Tilc::Game3D::OpenGL::PrintOpenGLError("after new: ");
-	if (!PipelineWithCull)
+	if (!PipelineIslandBg)
 	{
-		SDL_Log("Error: Unable to create PipelineWithCull\n");
+		SDL_Log("Error: Unable to create PipelineIslandBg\n");
 		return SDL_APP_FAILURE;
 	}
-	PipelineWithCull->AddUniforms(PipelineWithCull->m_VertexShader, {"MVP", "time", "LineColor", "amplitude", "frequency"});
 
 	//P = Tilc::Ortho(1,-1,1,-1,1,0.1f,100.0f);
 	P = Tilc::Perspective(45.0f, static_cast<float>(SCR_WIDTH) / SCR_HEIGHT, 0.1f, 1000.f);
@@ -556,8 +554,8 @@ SDL_AppResult SDL_AppIterate(void* appstate)
 		MeshOutline->m_Pipeline->Bind();
 		MeshOutline->m_Pipeline->SetMat4(MeshOutline->m_Pipeline->m_VertexShader, "MVP", MVP.Elems, true);
 		MeshOutline->m_Pipeline->SetFloat(MeshOutline->m_Pipeline->m_VertexShader, "time", Tilc::GameObject->m_TotalElapsed / 1000000000.0f);
-		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "amplitude", amplitude);
-		Mesh->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "frequency", frequency);
+		MeshOutline->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "amplitude", amplitude);
+		MeshOutline->m_Pipeline->SetFloat(Mesh->m_Pipeline->m_VertexShader, "frequency", frequency);
 		MeshOutline->m_Pipeline->SetVec3(MeshOutline->m_Pipeline->m_VertexShader, "LineColor", 1.0f, 1.0f, 1.0f);
 		MeshOutline->Render(GL_TRIANGLES);
 		MeshOutline->m_Pipeline->Unbind();
