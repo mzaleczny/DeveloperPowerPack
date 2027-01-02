@@ -95,6 +95,7 @@ AddAndConfigureProgram(032_MultipleLights src/032_MultipleLights.cpp)
 AddAndConfigureProgram(033_SampleModel src/033_SampleModel.cpp)
 AddAndConfigureProgram(034_DepthBuffer src/034_DepthBuffer.cpp)
 AddAndConfigureProgram(035_AnimatedTexturedCube src/035_AnimatedTexturedCube.cpp)
+AddAndConfigureProgram(036_SubdividingGeometryShader src/036_SubdividingGeometryShader.cpp)
 AddAndConfigureProgram(500_IslandWithAnimatedLake src/500_IslandWithAnimatedLake.cpp)
 
 
